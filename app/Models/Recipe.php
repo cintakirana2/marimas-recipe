@@ -19,6 +19,7 @@ class Recipe extends Model
         'servings',
         'image_url',
         'is_published',
+        'image',
     ];
 
     protected $casts = [
