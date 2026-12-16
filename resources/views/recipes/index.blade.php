@@ -19,7 +19,7 @@
     <nav class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-orange-100">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
             <a href="/" class="flex items-center gap-2.5">
-                <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-500 to-amber-500 flex items-center justify-center text-white font-extrabold text-lg shadow-sm">
+                <span class="w-9 h-9 rounded-xl bg-linear-to-br from-orange-500 to-amber-500 flex items-center justify-center text-white font-extrabold text-lg shadow-sm">
                     M
                 </span>
                 <span class="text-xl font-extrabold tracking-tight text-slate-900">
@@ -34,7 +34,7 @@
         </div>
     </nav>
 
-    <header class="relative overflow-hidden bg-gradient-to-b from-orange-100/70 via-amber-50/40 to-transparent pt-10 pb-10">
+    <header class="relative overflow-hidden bg-linear-to-b from-orange-100/70 via-amber-50/40 to-transparent pt-10 pb-10">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
 
             {{-- 1. JUDUL & DESKRIPSI --}}
@@ -53,7 +53,7 @@
             {{-- 2. KOTAK KUIS --}}
             <div class="mt-8">
                 <a href="{{ url('/kuis') }}"
-                    class="group w-full min-h-[190px] sm:min-h-[220px] rounded-3xl bg-white hover:bg-orange-50/50 text-slate-900 border border-orange-200/90 shadow-md shadow-orange-900/5 hover:shadow-xl hover:border-orange-300 transition p-6 sm:p-8 flex items-stretch justify-between gap-6">
+                    class="group w-full min-h-47.5 sm:min-h-55 rounded-3xl bg-white hover:bg-orange-50/50 text-slate-900 border border-orange-200/90 shadow-md shadow-orange-900/5 hover:shadow-xl hover:border-orange-300 transition p-6 sm:p-8 flex items-stretch justify-between gap-6">
 
                     {{-- SISI KIRI: JUDUL DI ATAS, TOMBOL "MAINKAN" DI BAWAH POJOK KIRI --}}
                     <div class="flex flex-col justify-between items-start z-10">
@@ -77,7 +77,7 @@
 
                     {{-- SISI KANAN: GAMBAR PERSEGI PANJANG --}}
                     <div class="hidden sm:flex items-center justify-end shrink-0 w-64 md:w-80 lg:w-96">
-                        <div class="w-full aspect-[16/9] rounded-2xl overflow-hidden border border-orange-100 shadow-sm bg-orange-50">
+                        <div class="w-full aspect-video rounded-2xl overflow-hidden border border-orange-100 shadow-sm bg-orange-50">
                             <img
                                 src="{{ asset('images/quiz/banner-kuis.jpg') }}"
                                 alt="Ilustrasi Kuis Karakter Rasa Marimas"

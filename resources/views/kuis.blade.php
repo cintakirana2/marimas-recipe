@@ -33,7 +33,7 @@
     <nav class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-orange-100">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
             <a href="{{ url('/') }}" class="flex items-center gap-2.5">
-                <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-500 to-amber-500 flex items-center justify-center text-white font-extrabold text-lg shadow-sm">
+                <span class="w-9 h-9 rounded-xl bg-linear-to-br from-orange-500 to-amber-500 flex items-center justify-center text-white font-extrabold text-lg shadow-sm">
                     M
                 </span>
                 <span class="text-xl font-extrabold tracking-tight text-slate-900">
@@ -52,7 +52,7 @@
 
             {{-- LAYAR 1: INTRO KUIS --}}
             <section id="screen-intro" class="animate-card bg-white rounded-3xl border border-orange-200/80 shadow-xl shadow-orange-900/5 p-7 sm:p-10 text-center">
-                <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-orange-100 to-amber-100 flex items-center justify-center text-3xl mb-5 shadow-inner">
+                <div class="w-16 h-16 mx-auto rounded-2xl bg-linear-to-br from-orange-100 to-amber-100 flex items-center justify-center text-3xl mb-5 shadow-inner">
                     🍹
                 </div>
                 <span class="inline-block text-xs font-bold uppercase tracking-wider text-orange-600 bg-orange-100 px-3.5 py-1 rounded-full mb-3">
@@ -81,7 +81,7 @@
                     <span id="q-percent">20%</span>
                 </div>
                 <div class="w-full h-2.5 bg-orange-100 rounded-full overflow-hidden mb-7">
-                    <div id="q-progress-bar" class="h-full bg-gradient-to-r from-orange-500 to-amber-500 rounded-full transition-all duration-300" style="width: 20%"></div>
+                    <div id="q-progress-bar" class="h-full bg-linear-to-r from-orange-500 to-amber-500 rounded-full transition-all duration-300" style="width: 20%"></div>
                 </div>
 
                 {{-- Isi Pertanyaan --}}
@@ -102,7 +102,7 @@
             {{-- LAYAR 3: HASIL KARAKTER RASA --}}
             <section id="screen-result" class="hidden animate-card bg-white rounded-3xl border border-orange-200/80 shadow-xl shadow-orange-900/5 overflow-hidden">
                 {{-- Banner Atas Warna Dinamis Sesuai Rasa --}}
-                <div id="res-banner" class="bg-gradient-to-r from-orange-500 to-amber-500 p-7 sm:p-9 text-white text-center">
+                <div id="res-banner" class="bg-linear-to-r from-orange-500 to-amber-500 p-7 sm:p-9 text-white text-center">
                     <div id="res-emoji" class="w-20 h-20 mx-auto rounded-3xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-4xl mb-4 shadow-sm">
                         🥭
                     </div>
