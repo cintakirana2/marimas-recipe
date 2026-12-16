@@ -34,18 +34,60 @@
         </div>
     </nav>
 
-    <header class="relative overflow-hidden bg-gradient-to-b from-orange-100/70 via-amber-50/40 to-transparent pt-12 pb-10">
-        <div class="max-w-4xl mx-auto px-4 sm:px-6 text-center">
-            <span class="inline-block text-xs font-bold uppercase tracking-wider text-orange-600 bg-orange-100/80 px-3.5 py-1 rounded-full mb-4">
-                Inspirasi Kreasi Segar Setiap Hari
-            </span>
-            <h1 class="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight">
-                Racik Minuman & Dessert <span class="text-orange-600">Favoritmu</span>
-            </h1>
-            <p class="mt-3 text-base sm:text-lg text-slate-600 max-w-2xl mx-auto">
-                Temukan puluhan ide kreasi minuman kekinian, es segar, hingga camilan manis praktis berbahan dasar Marimas.
-            </p>
+    <header class="relative overflow-hidden bg-gradient-to-b from-orange-100/70 via-amber-50/40 to-transparent pt-10 pb-10">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
 
+            {{-- 1. JUDUL & DESKRIPSI --}}
+            <div class="max-w-4xl mx-auto text-center">
+                <span class="inline-block text-xs font-bold uppercase tracking-wider text-orange-600 bg-orange-100/80 px-3.5 py-1 rounded-full mb-4">
+                    Inspirasi Kreasi Segar Setiap Hari
+                </span>
+                <h1 class="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight">
+                    Racik Minuman & Dessert <span class="text-orange-600">Favoritmu</span>
+                </h1>
+                <p class="mt-3 text-base sm:text-lg text-slate-600 max-w-2xl mx-auto">
+                    Temukan puluhan ide kreasi minuman kekinian, es segar, hingga camilan manis praktis berbahan dasar Marimas.
+                </p>
+            </div>
+
+            {{-- 2. KOTAK KUIS --}}
+            <div class="mt-8">
+                <a href="{{ url('/kuis') }}"
+                    class="group w-full min-h-[190px] sm:min-h-[220px] rounded-3xl bg-white hover:bg-orange-50/50 text-slate-900 border border-orange-200/90 shadow-md shadow-orange-900/5 hover:shadow-xl hover:border-orange-300 transition p-6 sm:p-8 flex items-stretch justify-between gap-6">
+
+                    {{-- SISI KIRI: JUDUL DI ATAS, TOMBOL "MAINKAN" DI BAWAH POJOK KIRI --}}
+                    <div class="flex flex-col justify-between items-start z-10">
+                        <div>
+                            <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-amber-100 text-amber-800 mb-3">
+                                🍹 Kuis Interaktif
+                            </span>
+                            <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 group-hover:text-orange-600 transition-colors">
+                                Kuis Karakter Rasa
+                            </h2>
+                            <p class="text-sm sm:text-base text-slate-600 mt-1.5 max-w-md">
+                                Temukan rasa Marimas yang paling cocok sama karaktermu dalam 5 pertanyaan singkat.
+                            </p>
+                        </div>
+
+                        <span class="mt-6 inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-orange-600 group-hover:bg-orange-700 text-white font-bold text-sm shadow-sm transition">
+                            <span>Mainkan</span>
+                            <span class="group-hover:translate-x-1 transition-transform">→</span>
+                        </span>
+                    </div>
+
+                    {{-- SISI KANAN: GAMBAR PERSEGI PANJANG --}}
+                    <div class="hidden sm:flex items-center justify-end shrink-0 w-64 md:w-80 lg:w-96">
+                        <div class="w-full aspect-[16/9] rounded-2xl overflow-hidden border border-orange-100 shadow-sm bg-orange-50">
+                            <img
+                                src="{{ asset('images/quiz/banner-kuis.jpg') }}"
+                                alt="Ilustrasi Kuis Karakter Rasa Marimas"
+                                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            {{-- 3. FORM SEARCH DI BAWAH KUIS --}}
             <form action="/" method="GET" class="mt-8 max-w-2xl mx-auto">
                 <div class="flex items-center bg-white p-2 rounded-2xl shadow-lg shadow-orange-900/5 border border-orange-100 focus-within:border-orange-400 focus-within:ring-4 focus-within:ring-orange-500/10 transition">
                     <svg class="w-5 h-5 text-slate-400 ml-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -62,6 +104,7 @@
                     </button>
                 </div>
             </form>
+
         </div>
     </header>
 
