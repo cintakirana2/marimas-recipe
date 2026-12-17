@@ -16,32 +16,43 @@
 
 <body class="bg-[#FFFDF9] text-slate-800 antialiased selection:bg-orange-200 selection:text-orange-900">
 
-    {{-- NAVBAR --}}
-    <nav class="sticky top-0 z-50 bg-white/85 backdrop-blur-lg border-b border-orange-100/90">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-            <a href="{{ route('recipes.index') }}" class="flex items-center gap-2.5 group">
-                <span class="w-9 h-9 rounded-xl bg-linear-to-br from-orange-500 via-amber-500 to-yellow-400 flex items-center justify-center text-white font-extrabold text-lg shadow-md shadow-orange-500/20 group-hover:scale-105 transition">
-                    M
-                </span>
-                <span class="text-xl font-extrabold tracking-tight text-slate-900">
-                    Marimas <span class="text-orange-600">Recipe</span>
-                </span>
+    
+{{-- NAVBAR --}}
+<nav class="sticky top-0 z-50 bg-white/85 backdrop-blur-lg border-b border-orange-100/90">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+
+        <a href="{{ route('recipes.index') }}" class="flex items-center gap-2.5 group">
+            <span class="w-9 h-9 rounded-xl bg-linear-to-br from-orange-500 via-amber-500 to-yellow-400 flex items-center justify-center text-white font-extrabold text-lg shadow-md shadow-orange-500/20 group-hover:scale-105 transition">
+                M
+            </span>
+            <span class="text-xl font-extrabold tracking-tight text-slate-900">
+                Marimas <span class="text-orange-600">Recipe</span>
+            </span>
+        </a>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+
+            <a href="#profil-marimas" class="hidden md:inline-flex items-center text-sm font-semibold text-slate-600 hover:text-orange-600 px-3 py-1.5 rounded-lg transition">
+                Tentang Marimas
             </a>
 
-            <div class="flex items-center gap-2 sm:gap-3">
-                <a href="#profil-marimas" class="hidden md:inline-flex items-center text-sm font-semibold text-slate-600 hover:text-orange-600 px-3 py-1.5 rounded-lg transition">
-                    Tentang Marimas
-                </a>
-                <a href="{{ route('kuis') }}" class="hidden sm:inline-flex items-center gap-1.5 text-sm font-semibold text-orange-700 bg-orange-50 hover:bg-orange-100 border border-orange-200/70 px-3.5 py-1.5 rounded-full transition">
-                    <span>🍹</span>
-                    <span>Kuis Rasa</span>
-                </a>
-                <span class="hidden lg:inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full bg-amber-100/80 text-amber-800">
-                    ✨ Kreasi Segar Gratis
-                </span>
-            </div>
+            <a href="{{ route('kuis') }}" class="hidden sm:inline-flex items-center gap-1.5 text-sm font-semibold text-orange-700 bg-orange-50 hover:bg-orange-100 border border-orange-200/70 px-3.5 py-1.5 rounded-full transition">
+                <span>🍹</span>
+                <span>Kuis Rasa</span>
+            </a>
+
+            <span class="hidden lg:inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full bg-amber-100/80 text-amber-800">
+                ✨ Kreasi Segar Gratis
+            </span>
+            git
+            <a href="#"
+                class="inline-flex items-center justify-center text-sm font-bold text-white bg-orange-500 hover:bg-orange-600 px-4 py-2 rounded-full shadow-sm shadow-orange-500/20 transition hover:scale-105">
+                Buat Akun
+            </a>
+
         </div>
-    </nav>
+    </div>
+</nav>
 
     {{-- HERO & KUIS --}}
     <header class="relative overflow-hidden bg-linear-to-b from-orange-100/75 via-amber-50/45 to-transparent pt-10 pb-12">
@@ -57,8 +68,7 @@
                     <span>Inspirasi Kreasi Segar Setiap Hari</span>
                 </span>
                 <h1 class="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight leading-[1.15]">
-                    Racik Minuman & Dessert
-                    <span class="bg-linear-to-r from-orange-600 to-amber-500 bg-clip-text text-transparent">Favoritmu</span>
+                    Racik Minuman & Dessert<span class="bg-gradient-to-r from-orange-600 to-amber-500 bg-clip-text text-transparent"> Favoritmu</span>
                 </h1>
                 <p class="mt-3.5 text-base sm:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
                     Temukan puluhan ide kreasi minuman kekinian, es segar, hingga camilan manis praktis berbahan dasar Marimas.
