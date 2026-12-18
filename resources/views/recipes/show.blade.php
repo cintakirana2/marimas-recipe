@@ -19,9 +19,9 @@
     {{-- NAVBAR --}}
     <nav class="sticky top-0 z-50 bg-white/85 backdrop-blur-lg border-b border-orange-100/90">
         <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-            <a href="{{ route('recipes.index') }}" class="inline-flex items-center gap-2 text-sm font-bold text-orange-600 hover:text-orange-700 transition">
+            <a href="{{ route('recipes.catalog') }}" class="inline-flex items-center gap-2 text-sm font-bold text-orange-600 hover:text-orange-700 transition">
                 <span>←</span>
-                <span>Kembali ke Daftar Resep</span>
+                <span>Kembali</span>
             </a>
 
             <a href="{{ route('recipes.index') }}" class="flex items-center gap-2">
