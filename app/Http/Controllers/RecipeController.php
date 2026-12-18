@@ -4,6 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Recipe;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class RecipeController extends Controller
 {
@@ -26,6 +29,77 @@ class RecipeController extends Controller
             ->get();
 
         return view('recipes.index', compact('recipes', 'keyword'));
+    }
+
+    public function create()
+    {
+        return view('recipes.create');
+    }
+
+    public function store(Request $request)
+    {
+        if (!Auth::check()) {
+            return back()
+                ->withInput()
+                ->with('error', 'Simpan resep memerlukan akun. Buat akun atau login terlebih dahulu sebelum menyimpan resep.');
+        }
+
+        $validated = $request->validate([
+            'title' => ['required', 'string', 'max:150'],
+            'description' => ['required', 'string', 'max:1000'],
+            'prep_time' => ['nullable', 'integer', 'min:1'],
+            'servings' => ['nullable', 'integer', 'min:1'],
+            'image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'ingredients' => ['required', 'array', 'min:1'],
+            'ingredients.*' => ['required', 'string', 'max:255'],
+            'steps' => ['required', 'array', 'min:1'],
+            'steps.*' => ['required', 'string', 'max:1000'],
+        ]);
+
+        $file = $request->file('image');
+        $filename = time() . '_' . Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)) . '.' . $file->getClientOriginalExtension();
+        $file->move(public_path('images/recipes'), $filename);
+        $imagePath = 'images/recipes/' . $filename;
+
+        $baseSlug = Str::slug($validated['title']) ?: 'resep';
+        $slug = $baseSlug;
+        $counter = 2;
+        while (Recipe::where('slug', $slug)->exists()) {
+            $slug = "{$baseSlug}-{$counter}";
+            $counter++;
+        }
+
+        $recipe = DB::transaction(function () use ($validated, $imagePath, $slug) {
+            $recipe = Recipe::create([
+                'title' => $validated['title'],
+                'slug' => $slug,
+                'description' => $validated['description'],
+                'prep_time' => $validated['prep_time'] ?? 15,
+                'servings' => $validated['servings'] ?? 2,
+                'image' => $imagePath,
+                'is_published' => true,
+            ]);
+
+            foreach (array_values($validated['ingredients']) as $index => $ingredient) {
+                $recipe->ingredients()->create([
+                    'ingredient_name' => trim($ingredient),
+                    'sort_order' => $index + 1,
+                ]);
+            }
+
+            foreach (array_values($validated['steps']) as $index => $step) {
+                $recipe->steps()->create([
+                    'step_number' => $index + 1,
+                    'instruction' => trim($step),
+                ]);
+            }
+
+            return $recipe;
+        });
+
+        return redirect()
+            ->route('recipes.show', $recipe)
+            ->with('success', 'Resep berhasil diupload!');
     }
 
     public function show(Recipe $recipe)

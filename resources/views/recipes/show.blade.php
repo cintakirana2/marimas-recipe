@@ -49,7 +49,21 @@
     @endphp
 
     <main class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
-        <article class="bg-white rounded-3xl border border-orange-100 shadow-md shadow-orange-900/5 overflow-hidden">
+    <div class="mb-5 flex items-center justify-between">
+            <a href="{{ route('recipes.catalog') }}"
+               class="inline-flex items-center gap-2 rounded-xl border border-orange-200 bg-white px-4 py-2 text-sm font-bold text-orange-600 hover:bg-orange-50 transition">
+                <span>←</span>
+                <span>Kembali ke Katalog</span>
+            </a>
+        </div>
+
+        @if (session('success'))
+            <div class="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700">
+                {{ session('success') }}
+            </div>
+        @endif
+        
+    <article class="bg-white rounded-3xl border border-orange-100 shadow-md shadow-orange-900/5 overflow-hidden">
 
             {{-- HERO FOTO RESEP --}}
             <div class="relative aspect-video sm:aspect-[21/10] bg-orange-100 overflow-hidden">
