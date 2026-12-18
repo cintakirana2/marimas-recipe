@@ -16,15 +16,19 @@
             0% {
                 transform: translateY(0) scale(1);
             }
+
             35% {
                 transform: translateY(-5px) scale(1.06);
             }
+
             65% {
                 transform: translateY(1px) scale(0.98);
             }
+
             85% {
                 transform: translateY(-2px) scale(1.02);
             }
+
             100% {
                 transform: translateY(-2px) scale(1.03);
             }
@@ -37,12 +41,12 @@
 </head>
 
 <body class="bg-[#FFFDF9] text-slate-800 antialiased selection:bg-orange-200 selection:text-orange-900">
-    
-{{-- NAVBAR --}}
-<nav class="sticky top-0 z-50 bg-white/85 backdrop-blur-lg border-b border-orange-100/90">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
 
-        <a href="{{ route('recipes.index') }}" class="flex items-center gap-2.5 group">
+    {{-- NAVBAR --}}
+    <nav class="sticky top-0 z-50 bg-white/85 backdrop-blur-lg border-b border-orange-100/90">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+
+            <a href="{{ route('recipes.index') }}" class="flex items-center gap-2.5 group">
                 <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-500 via-amber-500 to-yellow-400 flex items-center justify-center text-white font-extrabold text-lg shadow-md shadow-orange-500/20 group-hover:scale-105 transition">
                     M
                 </span>
@@ -51,28 +55,56 @@
                 </span>
             </a>
 
-        <div class="flex items-center gap-2 sm:gap-3">
+            <div class="flex items-center gap-2 sm:gap-3">
 
-            <a href="#profil-marimas" class="hidden md:inline-flex items-center text-sm font-semibold text-slate-600 hover:text-orange-600 px-3 py-1.5 rounded-lg transition">
-                Tentang Marimas
-            </a>
+                <a href="#profil-marimas" class="hidden md:inline-flex items-center text-sm font-semibold text-slate-600 hover:text-orange-600 px-3 py-1.5 rounded-lg transition">
+                    Tentang Marimas
+                </a>
 
-            <a href="{{ route('kuis') }}" class="hidden sm:inline-flex items-center gap-1.5 text-sm font-semibold text-orange-700 bg-orange-50 hover:bg-orange-100 border border-orange-200/70 px-3.5 py-1.5 rounded-full transition">
-                <span>🍹</span>
-                <span>Kuis Rasa</span>
-            </a>
+                <a href="{{ route('kuis') }}" class="hidden sm:inline-flex items-center gap-1.5 text-sm font-semibold text-orange-700 bg-orange-50 hover:bg-orange-100 border border-orange-200/70 px-3.5 py-1.5 rounded-full transition">
+                    <span>🍹</span>
+                    <span>Kuis Rasa</span>
+                </a>
 
-            <span class="hidden lg:inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full bg-amber-100/80 text-amber-800">
-                ✨ Kreasi Segar Gratis
-            </span>
-            <a href="#"
-                class="inline-flex items-center justify-center text-sm font-bold text-white bg-orange-500 hover:bg-orange-600 px-4 py-2 rounded-full shadow-sm shadow-orange-500/20 transition hover:scale-105">
-                Buat Akun
-            </a>
+                @auth
+                @php
+                $navUser = auth()->user();
+                $avatarPath = $navUser->avatar ?? $navUser->photo ?? null;
+                $avatarUrl = $avatarPath
+                ? (str_starts_with($avatarPath, 'http') ? $avatarPath : asset('storage/' . ltrim($avatarPath, '/')))
+                : null;
+                $initial = mb_strtoupper(mb_substr($navUser->name ?? 'U', 0, 1));
+                @endphp
 
+                <a href="{{ route('profile.edit') }}"
+                    class="inline-flex items-center gap-2 text-sm font-bold text-slate-800 bg-orange-50/90 hover:bg-orange-100 border border-orange-200/80 pl-1.5 pr-3.5 py-1 rounded-full shadow-xs transition">
+                    @if($avatarUrl)
+                    <img src="{{ $avatarUrl }}" alt="Foto profil {{ $navUser->name }}"
+                        class="w-7 h-7 rounded-full object-cover border border-orange-200">
+                    @else
+                    <span class="w-7 h-7 rounded-full bg-gradient-to-br from-orange-500 to-amber-500 text-white text-xs font-extrabold flex items-center justify-center">
+                        {{ $initial }}
+                    </span>
+                    @endif
+                    <span class="max-w-[110px] truncate">{{ $navUser->name }}</span>
+                </a>
+                @else
+                @if (Route::has('register'))
+                <a href="{{ route('register') }}"
+                    class="inline-flex items-center justify-center text-sm font-bold text-white bg-orange-500 hover:bg-orange-600 px-4 py-2 rounded-full shadow-sm shadow-orange-500/20 transition hover:scale-105">
+                    Buat Akun
+                </a>
+                @elseif (Route::has('login'))
+                <a href="{{ route('login') }}"
+                    class="inline-flex items-center justify-center text-sm font-bold text-white bg-orange-500 hover:bg-orange-600 px-4 py-2 rounded-full shadow-sm shadow-orange-500/20 transition hover:scale-105">
+                    Masuk
+                </a>
+                @endif
+                @endauth
+
+            </div>
         </div>
-    </div>
-</nav>
+    </nav>
 
     {{-- HERO & KUIS --}}
     <header class="relative overflow-hidden bg-gradient-to-b from-orange-100/75 via-amber-50/45 to-transparent pt-10 pb-12">
@@ -295,8 +327,10 @@
         </section>
     </main>
 
-    <footer class="bg-white border-t border-slate-100 py-8 text-center text-sm text-slate-500">
-        <p>© {{ date('Y') }} <span class="font-semibold text-slate-700">Marimas Recipe</span>. Dibuat dengan penuh kesegaran.</p>
+    <footer class="bg-white border-t border-slate-100 py-5 sm:py-8 px-4 text-center text-xs sm:text-sm text-slate-500">
+        <p class="leading-relaxed">
+            © {{ date('Y') }} <span class="font-semibold text-slate-700">Marimas Recipe</span>. Dibuat dengan penuh kesegaran.
+        </p>
     </footer>
 </body>
 
