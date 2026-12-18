@@ -235,8 +235,10 @@
 
     </div>
 
-    <footer class="bg-white border-t border-slate-100 py-8 text-center text-sm text-slate-500">
-        <p>© {{ date('Y') }} <span class="font-semibold text-slate-700">Marimas Recipe</span>. Dibuat dengan penuh kesegaran.</p>
+    <footer class="bg-white border-t border-slate-100 py-5 sm:py-8 px-4 text-center text-xs sm:text-sm text-slate-500">
+        <p class="leading-relaxed">
+            © {{ date('Y') }} <span class="font-semibold text-slate-700">Marimas Recipe</span>. Dibuat dengan penuh kesegaran.
+        </p>
     </footer>
 
     <script>
