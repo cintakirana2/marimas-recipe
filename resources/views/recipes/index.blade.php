@@ -68,18 +68,6 @@
             <a href="#"
                 class="inline-flex items-center justify-center text-sm font-bold text-white bg-orange-500 hover:bg-orange-600 px-4 py-2 rounded-full shadow-sm shadow-orange-500/20 transition hover:scale-105">
                 Buat Akun
-
-    {{-- NAVBAR --}}
-    <nav class="sticky top-0 z-50 bg-white/85 backdrop-blur-lg border-b border-orange-100/90">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-            <a href="{{ route('recipes.index') }}" class="flex items-center gap-2.5 group">
-                <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-500 via-amber-500 to-yellow-400 flex items-center justify-center text-white font-extrabold text-lg shadow-md shadow-orange-500/20 group-hover:scale-105 transition">
-                    M
-                </span>
-                <span class="text-xl font-extrabold tracking-tight text-slate-900">
-                    Marimas <span class="text-orange-600">Recipe</span>
-                </span>
-
             </a>
 
         </div>
@@ -102,9 +90,6 @@
                 <h1 class="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight leading-[1.15]">
 
                     Racik Minuman & Dessert<span class="bg-gradient-to-r from-orange-600 to-amber-500 bg-clip-text text-transparent"> Favoritmu</span>
-
-                    Racik Minuman & Dessert
-                    <span class="bg-gradient-to-r from-orange-600 to-amber-500 bg-clip-text text-transparent">Favoritmu</span>
 
                 </h1>
                 <p class="mt-3.5 text-base sm:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
