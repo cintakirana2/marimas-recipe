@@ -4,6 +4,8 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RecipeController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\SavedRecipeController;
+use App\Http\Controllers\RecipeInteractionController;
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -31,6 +33,11 @@ Route::get('/recipes/catalog', [RecipeController::class, 'catalog'])->name('reci
 Route::middleware('auth')->group(function () {
     Route::get('/recipes/create', [RecipeController::class, 'create'])->name('recipes.create');
     Route::post('/recipes', [RecipeController::class, 'store'])->name('recipes.store');
+    Route::get('/saved-recipes', [SavedRecipeController::class, 'index'])->name('recipes.saved');
+    Route::post('/recipes/{recipe}/save', [SavedRecipeController::class, 'toggle'])->name('recipes.save');
+    Route::post('/recipes/{recipe}/like', [RecipeInteractionController::class, 'toggleLike'])->name('recipes.like');
+    Route::post('/recipes/{recipe}/comments', [RecipeInteractionController::class, 'storeComment'])->name('recipes.comments.store');
+    Route::delete('/comments/{comment}', [RecipeInteractionController::class, 'destroyComment'])->name('recipes.comments.destroy');
 });
 
 Route::get('/recipes/{recipe:slug}', [RecipeController::class, 'show'])->name('recipes.show');

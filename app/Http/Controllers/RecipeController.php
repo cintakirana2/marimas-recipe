@@ -15,6 +15,7 @@ class RecipeController extends Controller
         $keyword = $request->query('search') ?? $request->query('q');
 
         $recipes = Recipe::with('author')
+        ->withCount(['likes', 'comments', 'savedByUsers'])
             ->where('is_published', true)
             ->when($keyword, function ($query, $keyword) {
                 $query->where(function ($q) use ($keyword) {
@@ -71,13 +72,14 @@ class RecipeController extends Controller
 
         $recipe = DB::transaction(function () use ($validated, $imagePath, $slug) {
             $recipe = Recipe::create([
+                'user_id' => Auth::id(),
                 'title' => $validated['title'],
                 'slug' => $slug,
                 'description' => $validated['description'],
                 'prep_time' => $validated['prep_time'] ?? 15,
                 'servings' => $validated['servings'] ?? 2,
                 'image' => $imagePath,
-                'is_published' => true,
+                'is_published' => false,
             ]);
 
             foreach (array_values($validated['ingredients']) as $index => $ingredient) {
@@ -98,15 +100,15 @@ class RecipeController extends Controller
         });
 
         return redirect()
-            ->route('recipes.show', $recipe)
-            ->with('success', 'Resep berhasil diupload!');
+            ->route('recipes.create')
+            ->with('pending_review', 'Resep kamu berhasil dikirim dan sedang dikaji admin sebelum ditampilkan ke katalog.');
     }
 
     public function show(Recipe $recipe)
     {
         abort_unless($recipe->is_published, 404);
 
-        $recipe->load(['author', 'ingredients', 'steps']);
+        $recipe->load(['author', 'ingredients', 'steps', 'comments.user']);
 
         return view('recipes.show', compact('recipe'));
     }
@@ -123,6 +125,7 @@ class RecipeController extends Controller
         }
 
         $recipes = Recipe::with('author')
+        ->withCount(['likes', 'comments', 'savedByUsers'])
             ->where('is_published', true)
             ->when($keyword, function ($query, $keyword) {
                 $query->where(function ($q) use ($keyword) {

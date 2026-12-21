@@ -32,16 +32,20 @@
     {{-- NAVBAR --}}
     <nav class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-orange-100">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-            <a href="{{ url('/') }}" class="flex items-center gap-2.5">
-                <span class="w-9 h-9 rounded-xl bg-linear-to-br from-orange-500 to-amber-500 flex items-center justify-center text-white font-extrabold text-lg shadow-sm">
+            <a href="{{ route('recipes.index') }}" class="flex items-center gap-2.5 group">
+                <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-500 via-amber-500 to-yellow-400 flex items-center justify-center text-white font-extrabold text-lg shadow-md shadow-orange-500/20 group-hover:scale-105 transition">
                     M
                 </span>
                 <span class="text-xl font-extrabold tracking-tight text-slate-900">
                     Marimas <span class="text-orange-600">Recipe</span>
                 </span>
             </a>
-            <a href="{{ url('/') }}" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold px-4 py-2 rounded-full bg-orange-100 hover:bg-orange-200/80 text-orange-700 transition">
-                ← Kembali ke Resep
+            <a href="{{ route('recipes.index') }}"
+                class="page-nav-link inline-flex items-center gap-2 text-sm font-bold text-slate-700 hover:text-orange-600 transition-colors shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+                </svg>
+                <span>Kembali</span>
             </a>
         </div>
     </nav>

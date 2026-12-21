@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="scroll-smooth">
 
 <head>
     <meta charset="UTF-8">
@@ -10,6 +10,11 @@
     <style>
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
+            transition: opacity 0.22s ease;
+        }
+
+        body.page-leaving {
+            opacity: 0.45;
         }
 
         @keyframes smoothUp {
@@ -41,6 +46,10 @@
         }
 
         @media (prefers-reduced-motion: reduce) {
+            body {
+                transition: none;
+            }
+
             .card-enter {
                 animation: none;
             }
@@ -48,7 +57,7 @@
     </style>
 </head>
 
-<body class="bg-[#FFFDF9] text-slate-800 antialiased min-h-screen py-6 sm:py-10 px-4">
+<body class="bg-[#FAF8F5] text-slate-800 antialiased min-h-screen py-6 sm:py-10 px-4 overflow-x-hidden">
     @php
     $avatarPath = $user->avatar ?? $user->photo ?? null;
     $avatarUrl = $avatarPath
@@ -60,31 +69,33 @@
     <div class="max-w-2xl mx-auto space-y-5 sm:space-y-6">
 
         {{-- HEADER --}}
-        <div class="card-enter flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
+        <header class="card-enter flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="min-w-0">
                 <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Profil Saya</h1>
                 <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Kelola foto profil, nama/username, dan password akunmu.</p>
             </div>
             <a href="{{ route('recipes.index') }}"
-                class="inline-flex items-center justify-center gap-1.5 w-full sm:w-auto text-xs sm:text-sm font-bold text-orange-700 bg-orange-50 hover:bg-orange-100 border border-orange-200/80 px-4 py-2.5 rounded-xl shadow-xs hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200">
-                <span>←</span>
+                class="page-nav-link inline-flex items-center justify-center gap-1.5 w-full sm:w-auto text-xs sm:text-sm font-bold text-orange-700 bg-orange-50 hover:bg-orange-100 border border-orange-200/80 px-4 py-2.5 rounded-xl shadow-xs hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+                </svg>
                 <span>Kembali ke Beranda</span>
             </a>
-        </div>
+        </header>
 
         {{-- FORM INFO & FOTO PROFIL --}}
-        <section class="card-enter delay-1 bg-white rounded-3xl border border-orange-100/90 p-5 sm:p-7 shadow-sm hover:shadow-md hover:shadow-orange-900/5 transition-shadow duration-300">
+        <section class="card-enter delay-1 bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-7 shadow-sm hover:shadow-md hover:shadow-orange-900/5 transition-shadow duration-300">
             <div class="flex items-center justify-between gap-2 mb-5">
                 <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Informasi & Foto Profil</h2>
-                <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-orange-50 text-orange-700 border border-orange-200/70">
+                <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-orange-50 text-orange-700 border border-orange-200/70 shrink-0">
                     {{ ucfirst($user->role ?? 'User') }}
                 </span>
             </div>
 
             @if (session('status'))
             <div class="alert-box mb-4 flex items-center justify-between gap-3 rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-xs sm:text-sm font-semibold text-emerald-800">
-                <span>{{ session('status') }}</span>
-                <button type="button" onclick="this.parentElement.remove()" class="text-emerald-600 hover:text-emerald-900 font-bold text-base leading-none cursor-pointer" aria-label="Tutup pesan">&times;</button>
+                <span class="min-w-0">{{ session('status') }}</span>
+                <button type="button" onclick="this.parentElement.remove()" class="text-emerald-600 hover:text-emerald-900 font-bold text-base leading-none cursor-pointer shrink-0" aria-label="Tutup pesan">&times;</button>
             </div>
             @endif
 
@@ -102,8 +113,7 @@
                 @csrf
                 @method('PATCH')
 
-                {{-- Upload Foto Interaktif --}}
-                <div class="flex flex-col sm:flex-row sm:items-center gap-4 p-4 rounded-2xl bg-orange-50/40 border border-orange-100">
+                <div class="flex flex-col sm:flex-row sm:items-center gap-4 p-4 rounded-2xl bg-[#FAF8F5] border border-slate-200/70">
                     <label for="avatar" class="group relative w-20 h-20 rounded-2xl overflow-hidden cursor-pointer shrink-0 mx-auto sm:mx-0 ring-2 ring-orange-200/80 hover:ring-orange-400 transition-all duration-200">
                         @if($avatarUrl)
                         <img id="avatar-preview" src="{{ $avatarUrl }}" alt="Foto profil {{ $user->name }}"
@@ -124,7 +134,7 @@
                         </span>
                     </label>
 
-                    <div class="flex-1 text-center sm:text-left">
+                    <div class="flex-1 text-center sm:text-left min-w-0">
                         <label for="avatar" class="block text-sm font-bold text-slate-800 mb-1 cursor-pointer">Foto Profil</label>
                         <input id="avatar" type="file" name="avatar" accept="image/jpeg,image/png,image/webp" class="sr-only">
                         <div class="flex flex-col sm:flex-row sm:items-center gap-2">
@@ -161,13 +171,14 @@
             </form>
         </section>
 
-        <section class="card-enter delay-2 bg-white rounded-3xl border border-orange-100/90 p-5 sm:p-7 shadow-sm hover:shadow-md hover:shadow-orange-900/5 transition-shadow duration-300">
+        {{-- UBAH PASSWORD --}}
+        <section class="card-enter delay-2 bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-7 shadow-sm hover:shadow-md hover:shadow-orange-900/5 transition-shadow duration-300">
             <h2 class="text-base sm:text-lg font-extrabold text-slate-900 mb-4">Ubah Password</h2>
 
             @if (session('password_status'))
             <div class="alert-box mb-4 flex items-center justify-between gap-3 rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-xs sm:text-sm font-semibold text-emerald-800">
-                <span>{{ session('password_status') }}</span>
-                <button type="button" onclick="this.parentElement.remove()" class="text-emerald-600 hover:text-emerald-900 font-bold text-base leading-none cursor-pointer" aria-label="Tutup pesan">&times;</button>
+                <span class="min-w-0">{{ session('password_status') }}</span>
+                <button type="button" onclick="this.parentElement.remove()" class="text-emerald-600 hover:text-emerald-900 font-bold text-base leading-none cursor-pointer shrink-0" aria-label="Tutup pesan">&times;</button>
             </div>
             @endif
 
@@ -243,13 +254,39 @@
             </form>
         </section>
 
+        @auth
+        @if (Route::has('recipes.saved'))
+        <a href="{{ route('recipes.saved') }}"
+            class="page-nav-link card-enter delay-3 group bg-white rounded-3xl border border-slate-200/80 hover:border-orange-200 p-5 sm:p-6 shadow-sm hover:shadow-md hover:shadow-orange-900/5 flex items-center justify-between gap-4 transition-all duration-200">
+            <div class="flex items-center gap-3.5 min-w-0">
+                <span class="w-11 h-11 rounded-2xl bg-orange-50 text-orange-600 flex items-center justify-center shrink-0 group-hover:bg-orange-600 group-hover:text-white transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0111.186 0z" />
+                    </svg>
+                </span>
+                <div class="min-w-0">
+                    <h3 class="text-sm sm:text-base font-extrabold text-slate-900 group-hover:text-orange-600 transition-colors">
+                        Resep Tersimpan
+                    </h3>
+                    <p class="text-xs text-slate-500 mt-0.5 truncate">
+                        Lihat dan kelola koleksi resep yang sudah kamu simpan.
+                    </p>
+                </div>
+            </div>
+            <svg class="w-5 h-5 text-slate-400 group-hover:text-orange-600 group-hover:translate-x-0.5 transition-all shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+            </svg>
+        </a>
+        @endif
+        @endauth
+
         @if (Route::has('logout'))
         <section class="card-enter delay-3 bg-white rounded-3xl border border-red-100 p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
+            <div class="min-w-0">
                 <h3 class="text-sm font-extrabold text-slate-900">Keluar dari Akun</h3>
                 <p class="text-xs text-slate-500 mt-0.5">Sesi login kamu di perangkat ini akan diakhiri.</p>
             </div>
-            <form action="{{ route('logout') }}" method="POST" class="w-full sm:w-auto">
+            <form action="{{ route('logout') }}" method="POST" class="w-full sm:w-auto shrink-0">
                 @csrf
                 <button type="submit"
                     class="w-full sm:w-auto inline-flex items-center justify-center rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 font-bold px-5 py-2.5 text-xs sm:text-sm active:scale-[0.98] transition-all duration-150 cursor-pointer">
@@ -262,6 +299,22 @@
     </div>
 
     <script>
+        // Transisi halus saat pindah halaman
+        document.querySelectorAll('a.page-nav-link').forEach((link) => {
+            link.addEventListener('click', (e) => {
+                const href = link.getAttribute('href') || '';
+                if (
+                    e.metaKey || e.ctrlKey || e.shiftKey || e.altKey ||
+                    link.target === '_blank' ||
+                    href.startsWith('#') ||
+                    href.startsWith('javascript:')
+                ) {
+                    return;
+                }
+                document.body.classList.add('page-leaving');
+            });
+        });
+
         // Pratinjau foto profil & tampilkan nama file
         const avatarInput = document.getElementById('avatar');
         const avatarPreview = document.getElementById('avatar-preview');

@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="scroll-smooth">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,13 +10,92 @@
     <style>
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
+            transition: opacity 0.24s ease;
+        }
+
+        body.page-leaving {
+            opacity: 0.45;
+        }
+
+        @keyframes backdropFadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes backdropFadeOut {
+            from {
+                opacity: 1;
+            }
+
+            to {
+                opacity: 0;
+            }
+        }
+
+        @keyframes modalPopIn {
+            from {
+                opacity: 0;
+                transform: translateY(14px) scale(0.95);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes modalPopOut {
+            from {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+
+            to {
+                opacity: 0;
+                transform: translateY(10px) scale(0.96);
+            }
+        }
+
+        .modal-backdrop-enter {
+            animation: backdropFadeIn 0.26s ease-out both;
+        }
+
+        .modal-backdrop-leave {
+            animation: backdropFadeOut 0.2s ease-in forwards;
+        }
+
+        .modal-card-enter {
+            animation: modalPopIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        .modal-card-leave {
+            animation: modalPopOut 0.2s cubic-bezier(0.4, 0, 1, 1) forwards;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            body {
+                transition: none;
+            }
+
+            .modal-backdrop-enter,
+            .modal-backdrop-leave,
+            .modal-card-enter,
+            .modal-card-leave {
+                animation: none;
+            }
         }
     </style>
 </head>
-<body class="bg-[#FFFDF9] text-slate-800 antialiased selection:bg-orange-200 selection:text-orange-900">
+
+<body class="bg-[#FFFDF9] text-slate-800 antialiased selection:bg-orange-200 selection:text-orange-900 overflow-x-hidden">
     <nav class="sticky top-0 z-40 bg-white/85 backdrop-blur-lg border-b border-orange-100/90">
         <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-            <a href="{{ route('recipes.index') }}" class="flex items-center gap-2.5 group">
+            <a href="{{ route('recipes.index') }}" class="page-nav-link flex items-center gap-2.5 group shrink-0">
                 <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-500 via-amber-500 to-yellow-400 flex items-center justify-center text-white font-extrabold text-lg shadow-md shadow-orange-500/20 group-hover:scale-105 transition">
                     M
                 </span>
@@ -25,9 +105,11 @@
             </a>
 
             <a href="{{ route('recipes.catalog') }}"
-               class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-orange-700 bg-orange-50 hover:bg-orange-100 border border-orange-200/70 px-3.5 py-2 rounded-xl transition">
-                <span>←</span>
-                <span>Kembali ke Katalog</span>
+                class="page-nav-link inline-flex items-center gap-2 text-sm font-bold text-slate-700 hover:text-orange-600 transition-colors shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+                </svg>
+                <span>Katalog</span>
             </a>
         </div>
     </nav>
@@ -44,117 +126,114 @@
         </div>
 
         @if (session('error'))
-            <div class="mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 shadow-xs">
-                <p class="font-bold">{{ session('error') }}</p>
-            </div>
+        <div class="mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 shadow-xs">
+            <p class="font-bold">{{ session('error') }}</p>
+        </div>
         @endif
 
         @if ($errors->any())
-            <div class="mb-6 rounded-2xl border border-red-200 bg-red-50/90 p-4 text-sm text-red-700 shadow-xs">
-                <p class="font-bold mb-1.5">Ada beberapa data yang perlu diperbaiki:</p>
-                <ul class="list-disc list-inside space-y-1 text-xs sm:text-sm">
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
+        <div class="mb-6 rounded-2xl border border-red-200 bg-red-50/90 p-4 text-sm text-red-700 shadow-xs">
+            <p class="font-bold mb-1.5">Ada beberapa data yang perlu diperbaiki:</p>
+            <ul class="list-disc list-inside space-y-1 text-xs sm:text-sm">
+                @foreach ($errors->all() as $error)
+                <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
         @endif
 
         <form action="{{ route('recipes.store') }}" method="POST" enctype="multipart/form-data"
-              class="space-y-7 bg-white p-5 sm:p-8 rounded-3xl shadow-sm border border-orange-100/90">
+            class="space-y-7 bg-white p-5 sm:p-8 rounded-3xl shadow-sm border border-orange-100/90">
             @csrf
 
-            {{-- Informasi Utama --}}
             <div class="space-y-4">
                 <h2 class="text-lg font-extrabold text-slate-900">Informasi Utama</h2>
 
                 <div>
                     <label for="title" class="block text-sm font-bold text-slate-700 mb-1.5">Judul Resep</label>
                     <input id="title" type="text" name="title" value="{{ old('title') }}" required maxlength="120"
-                           placeholder="Contoh: Es Mangga Susu Segar"
-                           class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 focus:outline-none transition">
+                        placeholder="Contoh: Es Mangga Susu Segar"
+                        class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 focus:outline-none transition">
                 </div>
 
                 <div>
                     <label for="description" class="block text-sm font-bold text-slate-700 mb-1.5">Deskripsi</label>
                     <textarea id="description" name="description" rows="3" required maxlength="1000"
-                              placeholder="Ceritakan singkat tentang kreasi resep ini..."
-                              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 focus:outline-none transition">{{ old('description') }}</textarea>
+                        placeholder="Ceritakan singkat tentang kreasi resep ini..."
+                        class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 focus:outline-none transition">{{ old('description') }}</textarea>
                 </div>
 
                 <div>
                     <label for="image-input" class="block text-sm font-bold text-slate-700 mb-1.5">Gambar Resep</label>
                     <input id="image-input" type="file" name="image" accept="image/jpeg,image/png,image/webp" required
-                           class="block w-full text-xs sm:text-sm text-slate-600 file:mr-4 file:rounded-xl file:border-0 file:bg-orange-50 file:px-4 file:py-2.5 file:font-bold file:text-orange-700 hover:file:bg-orange-100 cursor-pointer">
+                        class="block w-full text-xs sm:text-sm text-slate-600 file:mr-4 file:rounded-xl file:border-0 file:bg-orange-50 file:px-4 file:py-2.5 file:font-bold file:text-orange-700 hover:file:bg-orange-100 cursor-pointer">
                     <p class="text-xs text-slate-400 mt-1.5">Format JPG, PNG, atau WEBP (maks. 2 MB).</p>
 
                     <div id="image-preview-wrap" class="hidden mt-3">
                         <img id="image-preview" src="" alt="Pratinjau gambar resep"
-                             class="w-full max-h-64 object-cover rounded-2xl border border-slate-200 shadow-xs">
+                            class="w-full max-h-64 object-cover rounded-2xl border border-slate-200 shadow-xs">
                     </div>
                 </div>
             </div>
 
-            {{-- Bahan Dinamis --}}
             <div class="space-y-3 pt-6 border-t border-slate-100">
                 <div class="flex items-center justify-between gap-2">
                     <h2 class="text-lg font-extrabold text-slate-900">Bahan-Bahan</h2>
                     <button type="button" id="btn-add-ingredient"
-                            class="rounded-xl bg-orange-50 border border-orange-200/80 px-3.5 py-1.5 text-xs font-bold text-orange-700 hover:bg-orange-100 transition cursor-pointer">
+                        class="rounded-xl bg-orange-50 border border-orange-200/80 px-3.5 py-1.5 text-xs font-bold text-orange-700 hover:bg-orange-100 transition cursor-pointer">
                         + Tambah Bahan
                     </button>
                 </div>
 
                 <div id="ingredients-container" class="space-y-2.5">
                     @foreach (old('ingredients', ['']) as $ingredient)
-                        <div class="flex gap-2 dynamic-item">
-                            <input type="text" name="ingredients[]" value="{{ $ingredient }}" required maxlength="150"
-                                   placeholder="Contoh: 1 sachet Marimas rasa Mangga"
-                                   class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 focus:outline-none transition">
-                            <button type="button" onclick="removeDynamicItem(this)"
-                                    class="rounded-xl border border-slate-200 px-3.5 text-xs font-semibold text-slate-500 hover:bg-red-50 hover:text-red-600 hover:border-red-200 transition cursor-pointer">
-                                Hapus
-                            </button>
-                        </div>
+                    <div class="flex gap-2 dynamic-item">
+                        <input type="text" name="ingredients[]" value="{{ $ingredient }}" required maxlength="150"
+                            placeholder="Contoh: 1 sachet Marimas rasa Mangga"
+                            class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 focus:outline-none transition">
+                        <button type="button" onclick="removeDynamicItem(this)"
+                            class="rounded-xl border border-slate-200 px-3.5 text-xs font-semibold text-slate-500 hover:bg-red-50 hover:text-red-600 hover:border-red-200 transition cursor-pointer">
+                            Hapus
+                        </button>
+                    </div>
                     @endforeach
                 </div>
             </div>
 
-            {{-- Langkah Dinamis --}}
             <div class="space-y-3 pt-6 border-t border-slate-100">
                 <div class="flex items-center justify-between gap-2">
                     <h2 class="text-lg font-extrabold text-slate-900">Langkah Pembuatan</h2>
                     <button type="button" id="btn-add-step"
-                            class="rounded-xl bg-orange-50 border border-orange-200/80 px-3.5 py-1.5 text-xs font-bold text-orange-700 hover:bg-orange-100 transition cursor-pointer">
+                        class="rounded-xl bg-orange-50 border border-orange-200/80 px-3.5 py-1.5 text-xs font-bold text-orange-700 hover:bg-orange-100 transition cursor-pointer">
                         + Tambah Langkah
                     </button>
                 </div>
 
                 <div id="steps-container" class="space-y-2.5">
                     @foreach (old('steps', ['']) as $index => $step)
-                        <div class="flex items-start gap-2.5 dynamic-item">
-                            <span class="step-number mt-2.5 w-6 h-6 rounded-full bg-orange-100 text-orange-700 text-xs font-extrabold flex items-center justify-center shrink-0">
-                                {{ $index + 1 }}
-                            </span>
-                            <textarea name="steps[]" rows="2" required maxlength="1000"
-                                      placeholder="Tuliskan langkah pembuatan..."
-                                      class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-800 placeholder-slate-400 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 focus:outline-none transition">{{ $step }}</textarea>
-                            <button type="button" onclick="removeDynamicItem(this)"
-                                    class="rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-semibold text-slate-500 hover:bg-red-50 hover:text-red-600 hover:border-red-200 transition cursor-pointer">
-                                Hapus
-                            </button>
-                        </div>
+                    <div class="flex items-start gap-2.5 dynamic-item">
+                        <span class="step-number mt-2.5 w-6 h-6 rounded-full bg-orange-100 text-orange-700 text-xs font-extrabold flex items-center justify-center shrink-0">
+                            {{ $index + 1 }}
+                        </span>
+                        <textarea name="steps[]" rows="2" required maxlength="1000"
+                            placeholder="Tuliskan langkah pembuatan..."
+                            class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-800 placeholder-slate-400 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 focus:outline-none transition">{{ $step }}</textarea>
+                        <button type="button" onclick="removeDynamicItem(this)"
+                            class="rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-semibold text-slate-500 hover:bg-red-50 hover:text-red-600 hover:border-red-200 transition cursor-pointer">
+                            Hapus
+                        </button>
+                    </div>
                     @endforeach
                 </div>
             </div>
 
             <div class="pt-5 border-t border-slate-100 flex flex-col-reverse sm:flex-row justify-end gap-3">
                 <a href="{{ route('recipes.catalog') }}"
-                   class="text-center rounded-xl border border-slate-300 px-5 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50 transition">
+                    class="page-nav-link text-center rounded-xl border border-slate-300 px-5 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50 transition">
                     Batal
                 </a>
                 <button type="submit"
-                        class="rounded-xl bg-gradient-to-r from-orange-600 to-amber-500 hover:from-orange-700 hover:to-amber-600 px-6 py-2.5 text-sm font-extrabold text-white shadow-md shadow-orange-600/20 transition cursor-pointer">
+                    class="rounded-xl bg-gradient-to-r from-orange-600 to-amber-500 hover:from-orange-700 hover:to-amber-600 px-6 py-2.5 text-sm font-extrabold text-white shadow-md shadow-orange-600/20 transition cursor-pointer">
                     Simpan Resep
                 </button>
             </div>
@@ -162,6 +241,21 @@
     </main>
 
     <script>
+        document.querySelectorAll('a.page-nav-link').forEach((link) => {
+            link.addEventListener('click', (e) => {
+                const href = link.getAttribute('href') || '';
+                if (
+                    e.metaKey || e.ctrlKey || e.shiftKey || e.altKey ||
+                    link.target === '_blank' ||
+                    href.startsWith('#') ||
+                    href.startsWith('javascript:')
+                ) {
+                    return;
+                }
+                document.body.classList.add('page-leaving');
+            });
+        });
+
         function refreshStepNumbers() {
             document.querySelectorAll('#steps-container .step-number').forEach((badge, idx) => {
                 badge.textContent = idx + 1;
@@ -246,5 +340,74 @@
             reader.readAsDataURL(file);
         });
     </script>
+
+    @if (session('pending_review'))
+    <div id="review-modal"
+        class="modal-backdrop-enter fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-xs">
+        <div id="review-modal-card"
+            class="modal-card-enter w-full max-w-md bg-white rounded-3xl border border-orange-100 shadow-xl p-6 sm:p-7 text-center space-y-4">
+            <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mx-auto">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+            </div>
+
+            <div class="space-y-1.5">
+                <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">
+                    Sedang Dikaji Admin
+                </h2>
+                <p class="text-sm text-slate-600 leading-relaxed">
+                    {{ session('pending_review') }}
+                </p>
+            </div>
+
+            <div class="pt-2 flex flex-col-reverse sm:flex-row items-center justify-center gap-2.5">
+                <a href="{{ route('recipes.catalog') }}"
+                    class="page-nav-link w-full sm:w-auto inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-sm font-bold border border-slate-200 text-slate-700 hover:bg-slate-50 transition">
+                    Ke Katalog
+                </a>
+                <button type="button" id="close-review-modal"
+                    class="w-full sm:w-auto inline-flex items-center justify-center px-5 py-2.5 rounded-xl text-sm font-bold bg-gradient-to-r from-orange-600 to-amber-500 hover:from-orange-700 hover:to-amber-600 text-white shadow-sm active:scale-[0.98] transition-all cursor-pointer">
+                    Mengerti
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            const modal = document.getElementById('review-modal');
+            const card = document.getElementById('review-modal-card');
+            const closeBtn = document.getElementById('close-review-modal');
+            let isClosing = false;
+
+            const closeModal = () => {
+                if (!modal || !card || isClosing) return;
+                isClosing = true;
+                modal.classList.remove('modal-backdrop-enter');
+                card.classList.remove('modal-card-enter');
+                modal.classList.add('modal-backdrop-leave');
+                card.classList.add('modal-card-leave');
+
+                setTimeout(() => {
+                    modal.remove();
+                }, 200);
+            };
+
+            closeBtn?.addEventListener('click', closeModal);
+            modal?.addEventListener('click', (e) => {
+                if (card && !card.contains(e.target)) {
+                    closeModal();
+                }
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeModal();
+                }
+            });
+        })();
+    </script>
+    @endif
 </body>
+
 </html>

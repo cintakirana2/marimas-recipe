@@ -41,9 +41,36 @@ class Recipe extends Model
         return $this->hasMany(RecipeStep::class)->orderBy('step_number');
     }
 
-    public function favoritedBy(): BelongsToMany
+    public function savedByUsers()
     {
-        return $this->belongsToMany(User::class, 'favorites')
-            ->withPivot('created_at');
+        return $this->belongsToMany(User::class, 'saved_recipes')->withTimestamps();
+    }
+
+    public function isSavedBy(?User $user): bool
+    {
+        if (!$user) {
+            return false;
+        }
+
+        return $this->savedByUsers()->where('user_id', $user->id)->exists();
+    }
+
+    public function likes(): HasMany
+    {
+        return $this->hasMany(RecipeLike::class);
+    }
+
+    public function comments(): HasMany
+    {
+        return $this->hasMany(RecipeComment::class)->latest();
+    }
+
+    public function isLikedBy(?User $user): bool
+    {
+        if (!$user) {
+            return false;
+        }
+
+        return $this->likes()->where('user_id', $user->id)->exists();
     }
 }

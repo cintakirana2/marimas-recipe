@@ -106,14 +106,12 @@
         </div>
     </nav>
 
-    {{-- HERO & KUIS --}}
     <header class="relative overflow-hidden bg-gradient-to-b from-orange-100/75 via-amber-50/45 to-transparent pt-10 pb-12">
         <div class="pointer-events-none absolute -top-24 -right-24 w-80 h-80 rounded-full bg-orange-300/20 blur-3xl"></div>
         <div class="pointer-events-none absolute top-20 -left-24 w-72 h-72 rounded-full bg-amber-300/25 blur-3xl"></div>
 
         <div class="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
 
-            {{-- JUDUL --}}
             <div class="max-w-4xl mx-auto text-center">
                 <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-orange-700 bg-white/90 border border-orange-200/80 px-4 py-1.5 rounded-full shadow-sm mb-4">
                     <span>🍊</span>
@@ -129,7 +127,6 @@
                 </p>
             </div>
 
-            {{-- BANNER KUIS --}}
             <div class="mt-8">
                 <a href="{{ route('kuis') }}"
                     class="group relative w-full min-h-48 sm:min-h-56 rounded-3xl bg-gradient-to-br from-white via-white to-orange-50/80 hover:to-amber-50/80 text-slate-900 border border-orange-200/90 shadow-md shadow-orange-900/5 hover:shadow-xl hover:shadow-orange-900/10 hover:border-orange-300 transition-all duration-300 p-6 sm:p-8 flex items-stretch justify-between gap-6 overflow-hidden">
@@ -152,7 +149,6 @@
                             </p>
                         </div>
 
-                        {{-- TOMBOL POP-OUT TUING + EFEK SHINE HALUS --}}
                         <span class="btn-tuing relative overflow-hidden mt-6 inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-gradient-to-r from-orange-600 to-amber-500 group-hover:from-orange-700 group-hover:to-amber-600 text-white font-bold text-sm shadow-md shadow-orange-600/25 group-hover:shadow-lg group-hover:shadow-orange-600/35 transition-shadow">
                             <span class="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/30 to-transparent"></span>
                             <span class="relative">Mainkan Sekarang</span>
@@ -171,7 +167,6 @@
                 </a>
             </div>
 
-            {{-- PENCARIAN CEPAT JUDUL / RASA --}}
             <div class="mt-8 max-w-3xl mx-auto">
                 <form action="{{ route('recipes.index') }}" method="GET">
                     <div class="flex items-center bg-white p-2 rounded-2xl shadow-lg shadow-orange-900/5 border border-orange-200/70 focus-within:border-orange-400 focus-within:ring-4 focus-within:ring-orange-500/10 transition">
@@ -194,7 +189,6 @@
                         </button>
                     </div>
 
-                    {{-- Quick Chip Rasa --}}
                     <div class="mt-3 flex flex-wrap items-center justify-center gap-2 text-xs">
                         <span class="text-slate-400 font-medium">Populer:</span>
                         @foreach(['Jeruk', 'Mangga', 'Kelapa Muda', 'Cincau', 'Susu'] as $rasa)
@@ -210,7 +204,6 @@
         </div>
     </header>
 
-    {{-- DAFTAR RESEP TERBARU (MAKSIMAL 12) --}}
     <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-6">
             <div>
@@ -301,7 +294,6 @@
             @endforeach
         </div>
 
-        {{-- TOMBOL LIHAT SELENGKAPNYA --}}
         <div class="mt-10 text-center">
             <a href="{{ route('recipes.catalog') }}"
                 class="inline-flex items-center gap-2 px-7 py-3 rounded-2xl bg-white hover:bg-orange-50 text-orange-700 font-extrabold text-sm border border-orange-200 shadow-sm hover:shadow transition">
@@ -311,7 +303,6 @@
         </div>
         @endif
 
-        {{-- PROFIL SINGKAT MARIMAS --}}
         <section id="profil-marimas" class="mt-16 rounded-3xl bg-gradient-to-r from-orange-600 to-amber-500 p-7 sm:p-10 text-white shadow-lg shadow-orange-600/15">
             <div class="max-w-3xl">
                 <span class="inline-block text-xs font-bold uppercase tracking-wider bg-white/20 backdrop-blur-sm px-3.5 py-1 rounded-full mb-3">
@@ -327,7 +318,7 @@
         </section>
     </main>
 
-    <footer class="bg-white border-t border-slate-100 py-5 sm:py-8 px-4 text-center text-xs sm:text-sm text-slate-500">
+    <footer class="bg-white border-t border-slate-200/70 py-5 sm:py-8 px-4 text-center text-xs sm:text-sm text-slate-500">
         <p class="leading-relaxed">
             © {{ date('Y') }} <span class="font-semibold text-slate-700">Marimas Recipe</span>. Dibuat dengan penuh kesegaran.
         </p>
