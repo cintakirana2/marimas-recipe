@@ -57,4 +57,14 @@ class User extends Authenticatable
     {
         return $this->belongsToMany(Recipe::class, 'saved_recipes')->withTimestamps();
     }
+
+    public function userNotifications()
+    {
+        return $this->hasMany(\App\Models\UserNotification::class);
+    }
+
+    public function unreadNotificationsCount(): int
+    {
+        return $this->userNotifications()->whereNull('read_at')->count();
+    }
 }

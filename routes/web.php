@@ -6,6 +6,7 @@ use App\Http\Controllers\RecipeController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\SavedRecipeController;
 use App\Http\Controllers\RecipeInteractionController;
+use App\Http\Controllers\NotificationController;
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -38,6 +39,10 @@ Route::middleware('auth')->group(function () {
     Route::post('/recipes/{recipe}/like', [RecipeInteractionController::class, 'toggleLike'])->name('recipes.like');
     Route::post('/recipes/{recipe}/comments', [RecipeInteractionController::class, 'storeComment'])->name('recipes.comments.store');
     Route::delete('/comments/{comment}', [RecipeInteractionController::class, 'destroyComment'])->name('recipes.comments.destroy');
+
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::patch('/notifications/{notification}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
+    Route::patch('/notifications/read-all', [NotificationController::class, 'markAllAsRead'])->name('notifications.readAll');
 });
 
 Route::get('/recipes/{recipe:slug}', [RecipeController::class, 'show'])->name('recipes.show');

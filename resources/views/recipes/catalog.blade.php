@@ -64,33 +64,49 @@
                 ? (str_starts_with($avatarPath, 'http') ? $avatarPath : asset('storage/' . ltrim($avatarPath, '/')))
                 : null;
                 $initial = mb_strtoupper(mb_substr($navUser->name ?? 'U', 0, 1));
+                $unreadNotif = $navUser->unreadNotificationsCount();
                 @endphp
 
                 <a href="{{ route('profile.edit') }}"
-                    class="page-nav-link inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-800 bg-orange-50/90 hover:bg-orange-100 border border-orange-200/80 pl-1.5 pr-3 sm:pr-3.5 py-1 rounded-full shadow-xs transition">
+                    class="inline-flex items-center gap-2 text-sm font-bold text-slate-800 bg-orange-50/90 hover:bg-orange-100 border border-orange-200/80 pl-1.5 pr-3.5 py-1 rounded-full shadow-xs transition">
                     @if($avatarUrl)
                     <img src="{{ $avatarUrl }}" alt="Foto profil {{ $navUser->name }}"
-                        class="w-7 h-7 rounded-full object-cover border border-orange-200 shrink-0">
+                        class="w-7 h-7 rounded-full object-cover border border-orange-200">
                     @else
-                    <span class="w-7 h-7 rounded-full bg-gradient-to-br from-orange-500 to-amber-500 text-white text-xs font-extrabold flex items-center justify-center shrink-0">
+                    <span class="w-7 h-7 rounded-full bg-gradient-to-br from-orange-500 to-amber-500 text-white text-xs font-extrabold flex items-center justify-center">
                         {{ $initial }}
                     </span>
                     @endif
-                    <span class="max-w-[85px] sm:max-w-[115px] truncate">{{ $navUser->name }}</span>
+                    <span class="max-w-[110px] truncate">{{ $navUser->name }}</span>
+                </a>
+
+                {{-- Lonceng notifikasi ditaruh di sini (masih di dalam @auth) --}}
+                <a href="{{ route('notifications.index') }}"
+                    aria-label="Notifikasi"
+                    class="page-nav-link relative inline-flex items-center justify-center w-9 h-9 rounded-full bg-slate-100 hover:bg-orange-50 text-slate-700 hover:text-orange-600 transition shrink-0">
+                    <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
+                    </svg>
+                    @if ($unreadNotif > 0)
+                    <span class="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-orange-600 text-white text-[10px] font-extrabold flex items-center justify-center ring-2 ring-white">
+                        {{ $unreadNotif > 9 ? '9+' : $unreadNotif }}
+                    </span>
+                    @endif
                 </a>
                 @else
                 @if (Route::has('register'))
                 <a href="{{ route('register') }}"
-                    class="page-nav-link inline-flex items-center justify-center text-xs sm:text-sm font-bold text-white bg-orange-500 hover:bg-orange-600 px-3.5 sm:px-4 py-2 rounded-full shadow-sm shadow-orange-500/20 transition hover:scale-105">
+                    class="inline-flex items-center justify-center text-sm font-bold text-white bg-orange-500 hover:bg-orange-600 px-4 py-2 rounded-full shadow-sm shadow-orange-500/20 transition hover:scale-105">
                     Buat Akun
                 </a>
                 @elseif (Route::has('login'))
                 <a href="{{ route('login') }}"
-                    class="page-nav-link inline-flex items-center justify-center text-xs sm:text-sm font-bold text-white bg-orange-500 hover:bg-orange-600 px-3.5 sm:px-4 py-2 rounded-full shadow-sm shadow-orange-500/20 transition hover:scale-105">
+                    class="inline-flex items-center justify-center text-sm font-bold text-white bg-orange-500 hover:bg-orange-600 px-4 py-2 rounded-full shadow-sm shadow-orange-500/20 transition hover:scale-105">
                     Masuk
                 </a>
                 @endif
                 @endauth
+                </a>
             </div>
 
         </div>
