@@ -2,47 +2,83 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\UserNotification;
-use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class NotificationController extends Controller
 {
-    public function index(Request $request)
+    public function index()
     {
-        $notifications = $request->user()
-            ->userNotifications()
-            ->with('recipe')
-            ->latest()
-            ->paginate(15);
+        $notifications = collect();
 
-        $unreadCount = $request->user()->unreadNotificationsCount();
+        if (Schema::hasTable('user_notifications')) {
+            $query = DB::table('user_notifications as un')
+                ->leftJoin('users as u', 'u.id', '=', 'un.user_id')
+                ->leftJoin('recipes as r', 'r.id', '=', 'un.recipe_id')
+                ->select(
+                    'un.id',
+                    'un.user_id',
+                    'un.recipe_id',
+                    'un.type',
+                    'un.title',
+                    'un.message',
+                    'un.read_at',
+                    'un.created_at',
+                    'un.updated_at',
+                    'u.name as user_name',
+                    'r.title as recipe_title',
+                    'r.slug as recipe_slug'
+                )
+                ->orderByDesc('un.created_at');
 
-        return view('notifications.index', compact('notifications', 'unreadCount'));
-    }
+            if (Auth::check()) {
+                $user = Auth::user();
+                $isAdmin = ($user->role ?? null) === 'admin' || ($user->is_admin ?? false);
+                if (! $isAdmin) {
+                    $query->where('un.user_id', Auth::id());
+                }
+            }
 
-    public function markAsRead(Request $request, UserNotification $notification)
-    {
-        abort_unless($notification->user_id === $request->user()->id, 403);
-
-        if (is_null($notification->read_at)) {
-            $notification->update(['read_at' => now()]);
+            $notifications = $query->paginate(15);
         }
 
-        // Kalau notifikasi punya resep & sudah tayang, langsung arahkan ke detail resep
-        if ($notification->recipe && $notification->recipe->is_published) {
-            return redirect()->route('recipes.show', $notification->recipe);
+        return view('notifications.index', compact('notifications'));
+    }
+
+    public function markAsRead($notification)
+    {
+        if (Schema::hasTable('user_notifications')) {
+            DB::table('user_notifications')
+                ->where('id', $notification)
+                ->update([
+                    'read_at' => now(),
+                    'updated_at' => now(),
+                ]);
         }
 
-        return back()->with('status', 'Notifikasi ditandai sudah dibaca.');
+        return back()->with('success', 'Notifikasi ditandai sudah dibaca.');
     }
 
-    public function markAllAsRead(Request $request)
+    public function markAllAsRead()
     {
-        $request->user()
-            ->userNotifications()
-            ->whereNull('read_at')
-            ->update(['read_at' => now()]);
+        if (Schema::hasTable('user_notifications')) {
+            $query = DB::table('user_notifications')->whereNull('read_at');
 
-        return back()->with('status', 'Semua notifikasi telah ditandai sudah dibaca.');
+            if (Auth::check()) {
+                $user = Auth::user();
+                $isAdmin = ($user->role ?? null) === 'admin' || ($user->is_admin ?? false);
+                if (! $isAdmin) {
+                    $query->where('user_id', Auth::id());
+                }
+            }
+
+            $query->update([
+                'read_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
+
+        return back()->with('success', 'Semua notifikasi ditandai sudah dibaca.');
     }
-}
+} 

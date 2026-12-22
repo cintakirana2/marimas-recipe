@@ -1,12 +1,13 @@
 <?php
 
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RecipeController;
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\SavedRecipeController;
 use App\Http\Controllers\RecipeInteractionController;
-use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\SavedRecipeController;
+use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -19,13 +20,17 @@ Route::post('/logout', [AuthController::class, 'logout'])
     ->middleware('auth')
     ->name('logout');
 
-Route::middleware('auth')->group(function () {
-    Route::get('/recipes/create', [RecipeController::class, 'create'])->name('recipes.create');
-    Route::post('/recipes', [RecipeController::class, 'store'])->name('recipes.store');
+Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/', [AdminController::class, 'index'])->name('dashboard');
+    Route::get('/users', [AdminController::class, 'users'])->name('users');
 
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
+    Route::get('/recipes', [AdminController::class, 'recipes'])->name('recipes.index');
+    Route::get('/recipes/create', [AdminController::class, 'createRecipe'])->name('recipes.create');
+    Route::post('/recipes', [AdminController::class, 'storeRecipe'])->name('recipes.store');
+    Route::patch('/recipes/{recipe}/publish', [AdminController::class, 'togglePublish'])->name('recipes.publish');
+    Route::delete('/recipes/{recipe}', [AdminController::class, 'destroyRecipe'])->name('recipes.destroy');
+
+    Route::get('/kuis', [AdminController::class, 'kuis'])->name('kuis');
 });
 
 Route::get('/', [RecipeController::class, 'index'])->name('recipes.index');
@@ -34,6 +39,11 @@ Route::get('/recipes/catalog', [RecipeController::class, 'catalog'])->name('reci
 Route::middleware('auth')->group(function () {
     Route::get('/recipes/create', [RecipeController::class, 'create'])->name('recipes.create');
     Route::post('/recipes', [RecipeController::class, 'store'])->name('recipes.store');
+
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
+
     Route::get('/saved-recipes', [SavedRecipeController::class, 'index'])->name('recipes.saved');
     Route::post('/recipes/{recipe}/save', [SavedRecipeController::class, 'toggle'])->name('recipes.save');
     Route::post('/recipes/{recipe}/like', [RecipeInteractionController::class, 'toggleLike'])->name('recipes.like');
