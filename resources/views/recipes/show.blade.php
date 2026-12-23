@@ -69,6 +69,21 @@
     {{-- NAVBAR --}}
     <nav class="sticky top-0 z-50 bg-white/90 backdrop-blur-lg border-b border-slate-200/70">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+            @php
+            $isFromAdmin = auth()->check()
+            && auth()->user()->role === 'admin'
+            && request('from') === 'admin';
+            @endphp
+
+            @if ($isFromAdmin)
+            <a href="{{ route('admin.dashboard') }}"
+                class="page-nav-link inline-flex items-center gap-2 text-sm font-bold text-slate-700 hover:text-orange-600 transition-colors shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+                </svg>
+                <span>Kembali</span>
+            </a>
+            @else
             <a href="{{ route('recipes.catalog') }}"
                 class="page-nav-link inline-flex items-center gap-2 text-sm font-bold text-slate-700 hover:text-orange-600 transition-colors shrink-0">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -76,6 +91,7 @@
                 </svg>
                 <span>Katalog</span>
             </a>
+            @endif
 
             <a href="{{ route('recipes.index') }}" class="page-nav-link flex items-center gap-2.5 group shrink-0">
                 <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-orange-500 to-amber-500 flex items-center justify-center text-white font-extrabold text-sm shadow-sm group-hover:scale-105 transition-transform">
