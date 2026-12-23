@@ -23,6 +23,8 @@ Route::post('/logout', [AuthController::class, 'logout'])
 Route::middleware(['auth','admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [AdminController::class, 'index'])->name('dashboard');
     Route::get('/users', [AdminController::class, 'users'])->name('users');
+    Route::get('/users/create', [AdminController::class, 'createUser'])->name('users.create');
+    Route::post('/users', [AdminController::class, 'storeUser'])->name('users.store');
 
     Route::get('/recipes', [AdminController::class, 'recipes'])->name('recipes.index');
     Route::get('/recipes/create', [AdminController::class, 'createRecipe'])->name('recipes.create');

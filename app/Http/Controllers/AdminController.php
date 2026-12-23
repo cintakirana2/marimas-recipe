@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Str;
 use App\Models\Recipe;
 use App\Models\User;
-use Illuminate\Http\Request;
 use App\Models\UserNotification;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class AdminController extends Controller
 {
@@ -61,11 +63,15 @@ class AdminController extends Controller
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
+            'prep_time_minutes' => ['nullable', 'integer', 'min:0'],
+            'cook_time_minutes' => ['nullable', 'integer', 'min:0'],
             'prep_time' => ['nullable', 'integer', 'min:1'],
             'servings' => ['nullable', 'integer', 'min:1'],
-            'ingredients' => ['required', 'string'],
-            'steps' => ['required', 'string'],
-            'image' => ['nullable', 'image', 'max:2048'],
+            'ingredients' => ['required', 'array', 'min:1'],
+            'ingredients.*' => ['required', 'string', 'max:255'],
+            'steps' => ['required', 'array', 'min:1'],
+            'steps.*' => ['required', 'string', 'max:1000'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'is_published' => ['nullable', 'boolean'],
         ]);
 
@@ -73,34 +79,78 @@ class AdminController extends Controller
         if ($request->hasFile('image')) {
             $file = $request->file('image');
             $filename = time() . '_' . Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)) . '.' . $file->getClientOriginalExtension();
-            $file->move(public_path('recipes'), $filename);
-            $imagePath = 'recipes/' . $filename;
+            $file->move(public_path('images/recipes'), $filename);
+            $imagePath = 'images/recipes/' . $filename;
         }
 
         $baseSlug = Str::slug($validated['title']) ?: 'resep';
         $slug = $baseSlug;
-        $counter = 1;
+        $counter = 2;
         while (Recipe::where('slug', $slug)->exists()) {
-            $slug = $baseSlug . '-' . $counter++;
+            $slug = "{$baseSlug}-{$counter}";
+            $counter++;
         }
 
-        Recipe::create([
-            'user_id' => Auth::id(),
-            'title' => $validated['title'],
-            'slug' => $slug,
-            'description' => $validated['description'] ?? null,
-            'prep_time' => $validated['prep_time'] ?? 15,
-            'servings' => $validated['servings'] ?? 2,
-            'ingredients' => $validated['ingredients'],
-            'steps' => $validated['steps'],
-            'image' => $imagePath,
-            'is_published' => $request->boolean('is_published', true),
-        ]);
+        $prepTime = $validated['prep_time_minutes']
+            ?? $validated['prep_time']
+            ?? 15;
+
+        $isPublished = $request->boolean('is_published');
+
+            DB::transaction(function () use ($validated, $imagePath, $slug, $prepTime, $isPublished) {
+                $recipe = Recipe::create([
+                    'user_id' => Auth::id(),
+                    'title' => $validated['title'],
+                    'slug' => $slug,
+                    'description' => $validated['description'] ?? '',
+                    'prep_time' => $prepTime,
+                    'servings' => $validated['servings'] ?? 2,
+                    'image' => $imagePath,
+                    'is_published' => $isPublished,
+                ]);
+
+            foreach (array_values($validated['ingredients']) as $index => $ingredient) {
+                $recipe->ingredients()->create([
+                    'ingredient_name' => trim($ingredient),
+                    'sort_order' => $index + 1,
+                ]);
+            }
+
+            foreach (array_values($validated['steps']) as $index => $step) {
+                $recipe->steps()->create([
+                    'step_number' => $index + 1,
+                    'instruction' => trim($step),
+                ]);
+            }
+        });
 
         return redirect()
             ->route('admin.recipes.index')
             ->with('success', 'Resep baru berhasil ditambahkan.');
     }
+    public function createUser()
+    {
+        return view('admin.users-create'); // sesuaikan path foldernya jika berbeda
+    }
+
+     public function storeUser(Request $request)
+        {
+            $validated = $request->validate([
+                'name' => ['required', 'string', 'max:255'],
+                'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+                'password' => ['required', 'string', 'min:8'],
+                'role' => ['required', 'in:user,admin'],
+            ]);
+
+            User::create([
+                'name' => $validated['name'],
+                'email' => $validated['email'],
+                'password' => Hash::make($validated['password']),
+                'role' => $validated['role'],
+            ]);
+
+            return redirect()->route('admin.users')->with('success', 'Pengguna baru berhasil ditambahkan.');
+        }
 
     public function togglePublish(Recipe $recipe)
     {
@@ -135,7 +185,6 @@ class AdminController extends Controller
     {
         $keyword = $request->query('search');
 
-        // Jika sudah ada model/tabel quizzes, ganti bagian ini dengan query Eloquent/DB sesuai kolom tabelmu
         $quizzes = collect();
 
         if ($keyword) {

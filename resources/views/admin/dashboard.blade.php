@@ -104,6 +104,19 @@
         </nav>
 
         <div class="p-3 border-t border-orange-100 space-y-1">
+            <form action="{{ route('logout') }}" method="POST">
+                @csrf
+                <button type="submit"
+                    class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-red-600 hover:bg-red-50 hover:text-red-700 transition cursor-pointer">
+                    <span class="inline-flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2h5a2 2 0 012 2v1" />
+                        </svg>
+                        Logout
+                    </span>
+                </button>
+            </form>
+
             <a href="{{ route('recipes.catalog') }}"
                 class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-orange-50 hover:text-orange-700 transition">
                 <span class="inline-flex items-center gap-2">
@@ -115,6 +128,7 @@
                 <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">Web</span>
             </a>
         </div>
+        
     </aside>
 
     <!-- Konten Utama -->
