@@ -24,6 +24,10 @@ class AuthController extends Controller
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
             $request->session()->regenerate();
 
+            if ($request->user()->role === 'admin') {
+                return redirect()->route('admin.recipes.index');
+            }
+
             return redirect()->intended(route('recipes.index'));
         }
 
@@ -49,8 +53,7 @@ class AuthController extends Controller
             'name' => $validated['name'],
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
-            // Jika tabel users sudah punya kolom role, bisa set default di sini sesuai kesepakatan tim:
-            // 'role' => 'user',
+            'role' => 'user',
         ]);
 
         Auth::login($user);

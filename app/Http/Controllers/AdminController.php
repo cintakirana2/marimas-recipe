@@ -7,6 +7,7 @@ use Illuminate\Support\Str;
 use App\Models\Recipe;
 use App\Models\User;
 use Illuminate\Http\Request;
+use App\Models\UserNotification;
 
 class AdminController extends Controller
 {
@@ -22,18 +23,18 @@ class AdminController extends Controller
     }
 
     public function users(Request $request)
-{
-    $keyword = $request->query('search');
+    {
+        $keyword = $request->query('search');
 
-    $users = User::when($keyword, function ($query, $keyword) {
-        $query->where('name', 'like', "%{$keyword}%")
-            ->orWhere('email', 'like', "%{$keyword}%");
-    })
-        ->latest()
-        ->paginate(15);
+        $users = User::when($keyword, function ($query, $keyword) {
+            $query->where('name', 'like', "%{$keyword}%")
+                ->orWhere('email', 'like', "%{$keyword}%");
+        })
+            ->latest()
+            ->paginate(15);
 
-    return view('admin.users', compact('users'));
-}
+        return view('admin.users', compact('users'));
+    }
 
     public function recipes(Request $request)
     {
@@ -103,7 +104,18 @@ class AdminController extends Controller
 
     public function togglePublish(Recipe $recipe)
     {
-        $recipe->update(['is_published' => !$recipe->is_published]);
+        $nextPublished = !$recipe->is_published;
+        $recipe->update(['is_published' => $nextPublished]);
+
+        if ($nextPublished && $recipe->user_id) {
+            UserNotification::create([
+                'user_id'   => $recipe->user_id,
+                'recipe_id' => $recipe->id,
+                'type'      => 'approved',
+                'title'     => 'Resep Kamu Disetujui!',
+                'message'   => "Resep \"{$recipe->title}\" sudah lolos kajian admin dan sekarang tayang di katalog.",
+            ]);
+        }
 
         return back()->with('success', 'Status resep berhasil diperbarui.');
     }
@@ -120,24 +132,24 @@ class AdminController extends Controller
     }
 
     public function kuis(Request $request)
-{
-    $keyword = $request->query('search');
+    {
+        $keyword = $request->query('search');
 
-    // Jika sudah ada model/tabel quizzes, ganti bagian ini dengan query Eloquent/DB sesuai kolom tabelmu
-    $quizzes = collect();
+        // Jika sudah ada model/tabel quizzes, ganti bagian ini dengan query Eloquent/DB sesuai kolom tabelmu
+        $quizzes = collect();
 
-    if ($keyword) {
-        $quizzes = $quizzes->filter(function ($quiz) use ($keyword) {
-            $title = is_array($quiz) ? ($quiz['title'] ?? '') : ($quiz->title ?? '');
-            return stripos($title, $keyword) !== false;
-        });
+        if ($keyword) {
+            $quizzes = $quizzes->filter(function ($quiz) use ($keyword) {
+                $title = is_array($quiz) ? ($quiz['title'] ?? '') : ($quiz->title ?? '');
+                return stripos($title, $keyword) !== false;
+            });
+        }
+
+        return view('admin.kuis', [
+            'quizzes' => $quizzes,
+            'totalQuizzes' => $quizzes->count(),
+            'activeQuizzes' => 0,
+            'totalAttempts' => 0,
+        ]);
     }
-
-    return view('admin.kuis', [
-        'quizzes' => $quizzes,
-        'totalQuizzes' => $quizzes->count(),
-        'activeQuizzes' => 0,
-        'totalAttempts' => 0,
-    ]);
-}
 }

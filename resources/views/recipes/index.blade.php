@@ -77,10 +77,12 @@
                 $unreadNotif = $navUser->unreadNotificationsCount();
                 @endphp
 
-                <a href="{{ url('/admin') }}"
+                @if(auth()->check() && auth()->user()->role === 'admin')
+                <a href="{{ route('admin.dashboard') }}"
                     class="hidden sm:inline-flex items-center text-sm font-bold text-orange-700 bg-orange-50 hover:bg-orange-100 border border-orange-200/80 px-3.5 py-1.5 rounded-full transition">
                     Admin
                 </a>
+                @endif
 
                 <a href="{{ route('profile.edit') }}"
                     class="inline-flex items-center gap-2 text-sm font-bold text-slate-800 bg-orange-50/90 hover:bg-orange-100 border border-orange-200/80 pl-1.5 pr-3.5 py-1 rounded-full shadow-xs transition">
