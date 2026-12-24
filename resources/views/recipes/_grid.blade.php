@@ -35,13 +35,11 @@
     @endphp
 
     <article class="relative group bg-white rounded-3xl border border-slate-200/80 hover:border-orange-200 overflow-hidden shadow-sm hover:shadow-xl hover:shadow-orange-900/5 hover:-translate-y-1 transition-all duration-300 flex flex-col min-w-0">
-        {{-- LINK PENUH SATU KARTU --}}
         <a href="{{ $detailUrl }}"
            aria-label="Lihat detail resep {{ $recipe->title }}"
            class="page-nav-link absolute inset-0 z-10 focus:outline-none">
         </a>
 
-        {{-- THUMBNAIL --}}
         <div class="relative aspect-[16/10] bg-orange-100 overflow-hidden">
             <img src="{{ $imageUrl }}"
                  alt="{{ $recipe->title }}"
@@ -55,7 +53,6 @@
             </div>
         </div>
 
-        {{-- KONTEN KARTU --}}
         <div class="p-4 sm:p-5 flex-1 flex flex-col min-w-0">
             <h3 class="text-base sm:text-lg font-extrabold text-slate-900 group-hover:text-orange-600 transition-colors line-clamp-1">
                 {{ $recipe->title }}
@@ -64,9 +61,7 @@
                 Oleh {{ $creatorName }}
             </p>
 
-            {{-- 3 IKON INTERAKTIF: LIKE, KOMENTAR, SIMPAN --}}
             <div class="mt-3.5 pt-3 border-t border-slate-100 flex items-center gap-4 text-xs font-bold text-slate-600">
-                {{-- 1. LIKE --}}
                 @if (Route::has('recipes.like'))
                     @auth
                         <form action="{{ route('recipes.like', $recipe) }}" method="POST" class="relative z-20 inline-flex items-center">
@@ -99,7 +94,6 @@
                     </span>
                 @endif
 
-                {{-- 2. KOMENTAR --}}
                 <a href="{{ $detailUrl }}#komentar"
                    title="Lihat & tulis komentar"
                    class="page-nav-link relative z-20 inline-flex items-center gap-1.5 py-1 px-1.5 rounded-lg text-slate-500 hover:text-orange-600 transition-colors">
@@ -109,7 +103,6 @@
                     <span>{{ $commentsCount }}</span>
                 </a>
 
-                {{-- 3. SIMPAN --}}
                 @if (Route::has('recipes.save'))
                     @auth
                         <form action="{{ route('recipes.save', $recipe) }}" method="POST" class="relative z-20 inline-flex items-center">
@@ -143,7 +136,6 @@
                 @endif
             </div>
 
-            {{-- FOOTER KARTU: WAKTU, PORSI, & LIHAT --}}
             <div class="mt-3.5 pt-3 border-t border-slate-100 flex items-center justify-between gap-2 text-xs font-semibold text-slate-500">
                 <div class="flex items-center gap-2 min-w-0">
                     <span class="inline-flex items-center gap-1 bg-slate-50 px-2.5 py-1 rounded-lg shrink-0">

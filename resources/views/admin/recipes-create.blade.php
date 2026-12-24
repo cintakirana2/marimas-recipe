@@ -16,11 +16,9 @@
 
 <body class="bg-[#FFFDF9] text-slate-900 min-h-screen antialiased selection:bg-orange-200 selection:text-orange-900">
 
-    <!-- Overlay Sidebar Mobile -->
     <div id="sidebarOverlay"
         class="fixed inset-0 bg-slate-900/45 backdrop-blur-[1px] z-40 hidden lg:hidden transition-opacity duration-200"></div>
 
-    <!-- Sidebar -->
     <aside id="sidebar"
         class="fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-orange-100 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out shadow-xl lg:shadow-none">
         <div class="h-16 px-5 border-b border-orange-100 flex items-center justify-between">
@@ -103,7 +101,7 @@
             </a>
         </nav>
 
-       <div class="p-3 border-t border-orange-100 space-y-1">
+        <div class="p-3 border-t border-orange-100 space-y-1">
             <form action="{{ route('logout') }}" method="POST">
                 @csrf
                 <button type="submit"
@@ -130,9 +128,7 @@
         </div>
     </aside>
 
-    <!-- Konten Utama -->
     <div class="lg:pl-64 flex flex-col min-h-screen">
-        <!-- Topbar Mobile -->
         <header class="sticky top-0 z-30 h-14 bg-white/95 backdrop-blur border-b border-orange-100 px-4 flex items-center justify-between lg:hidden">
             <div class="flex items-center gap-2.5">
                 <button id="openSidebar" type="button"
@@ -156,7 +152,6 @@
         </header>
 
         <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-4xl w-full mx-auto">
-            <!-- Header Halaman -->
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
                 <div>
                     <div class="inline-flex items-center gap-2 text-xs font-bold text-orange-700 bg-orange-50 border border-orange-200/70 px-2.5 py-1 rounded-full mb-1.5">
@@ -174,20 +169,19 @@
             </div>
 
             @if($errors->any())
-                <div class="mb-6 p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs sm:text-sm">
-                    <div class="font-bold mb-1">Periksa kembali isian form:</div>
-                    <ul class="list-disc list-inside space-y-0.5">
-                        @foreach($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
+            <div class="mb-6 p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs sm:text-sm">
+                <div class="font-bold mb-1">Periksa kembali isian form:</div>
+                <ul class="list-disc list-inside space-y-0.5">
+                    @foreach($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
             @endif
 
             <form action="{{ route('admin.recipes.store') }}" method="POST" enctype="multipart/form-data" class="space-y-6">
                 @csrf
 
-                <!-- Informasi Utama -->
                 <section class="bg-white border border-orange-100 rounded-2xl p-4 sm:p-6 shadow-2xs space-y-4">
                     <h2 class="font-extrabold text-sm sm:text-base text-slate-900 border-b border-orange-100 pb-3">Informasi Utama</h2>
 
@@ -248,18 +242,14 @@
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center pt-1">
-                        <div>
-                            <label for="image" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">Foto Resep</label>
-                            <input
-                                type="file"
-                                id="image"
-                                name="image"
-                                accept="image/*"
-                                class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border file:border-orange-200 file:text-xs file:font-bold file:bg-orange-50 file:text-orange-700 hover:file:bg-orange-100 cursor-pointer">
-                        </div>
+                    <div class="space-y-4 pt-1">
+                        <x-image-upload
+                            name="image"
+                            id="image-upload"
+                            label="Foto Resep"
+                            buttonText="Pilih Foto Resep" />
 
-                        <label class="inline-flex items-center gap-2.5 sm:pt-5 cursor-pointer select-none">
+                        <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
                             <input
                                 type="checkbox"
                                 name="is_published"
@@ -271,7 +261,6 @@
                     </div>
                 </section>
 
-                <!-- Bahan-bahan -->
                 <section class="bg-white border border-orange-100 rounded-2xl p-4 sm:p-6 shadow-2xs space-y-4">
                     <div class="flex justify-between items-center gap-2 border-b border-orange-100 pb-3">
                         <h2 class="font-extrabold text-sm sm:text-base text-slate-900">Bahan-bahan</h2>
@@ -282,27 +271,26 @@
                     </div>
 
                     @php
-                        $oldIngredients = old('ingredients', ['1 sachet Marimas Jeruk', '150 ml air dingin', 'Es batu secukupnya']);
+                    $oldIngredients = old('ingredients', ['']);
                     @endphp
                     <div id="ingredients-list" class="space-y-2.5">
                         @foreach($oldIngredients as $ingredient)
-                            <div class="flex items-center gap-2 ingredient-row">
-                                <input
-                                    type="text"
-                                    name="ingredients[]"
-                                    value="{{ $ingredient }}"
-                                    placeholder="Contoh: 1 sachet Marimas Mangga"
-                                    class="flex-1 min-w-0 px-3.5 py-2 rounded-xl border border-orange-200/80 bg-[#FFFDF9] focus:bg-white text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-orange-400 transition">
-                                <button type="button"
-                                    class="remove-row px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition cursor-pointer shrink-0">
-                                    Hapus
-                                </button>
-                            </div>
+                        <div class="flex items-center gap-2 ingredient-row">
+                            <input
+                                type="text"
+                                name="ingredients[]"
+                                value="{{ $ingredient }}"
+                                placeholder="Contoh: 1 sachet Marimas Jeruk"
+                                class="flex-1 min-w-0 px-3.5 py-2 rounded-xl border border-orange-200/80 bg-[#FFFDF9] focus:bg-white text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-orange-400 transition">
+                            <button type="button"
+                                class="remove-row px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition cursor-pointer shrink-0">
+                                Hapus
+                            </button>
+                        </div>
                         @endforeach
                     </div>
                 </section>
 
-                <!-- Langkah-langkah -->
                 <section class="bg-white border border-orange-100 rounded-2xl p-4 sm:p-6 shadow-2xs space-y-4">
                     <div class="flex justify-between items-center gap-2 border-b border-orange-100 pb-3">
                         <h2 class="font-extrabold text-sm sm:text-base text-slate-900">Langkah Pembuatan</h2>
@@ -313,27 +301,26 @@
                     </div>
 
                     @php
-                        $oldSteps = old('steps', ['Larutkan Marimas dengan air dingin dan aduk rata.', 'Tuang ke gelas berisi es batu dan sajikan segera.']);
+                    $oldSteps = old('steps', ['']);
                     @endphp
                     <div id="steps-list" class="space-y-2.5">
                         @foreach($oldSteps as $step)
-                            <div class="flex items-center gap-2 step-row">
-                                <input
-                                    type="text"
-                                    name="steps[]"
-                                    value="{{ $step }}"
-                                    placeholder="Tuliskan langkah pembuatan..."
-                                    class="flex-1 min-w-0 px-3.5 py-2 rounded-xl border border-orange-200/80 bg-[#FFFDF9] focus:bg-white text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-orange-400 transition">
-                                <button type="button"
-                                    class="remove-row px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition cursor-pointer shrink-0">
-                                    Hapus
-                                </button>
-                            </div>
+                        <div class="flex items-center gap-2 step-row">
+                            <input
+                                type="text"
+                                name="steps[]"
+                                value="{{ $step }}"
+                                placeholder="Tuliskan langkah pembuatan..."
+                                class="flex-1 min-w-0 px-3.5 py-2 rounded-xl border border-orange-200/80 bg-[#FFFDF9] focus:bg-white text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-orange-400 transition">
+                            <button type="button"
+                                class="remove-row px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition cursor-pointer shrink-0">
+                                Hapus
+                            </button>
+                        </div>
                         @endforeach
                     </div>
                 </section>
 
-                <!-- Tombol Simpan -->
                 <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 sm:gap-3">
                     <a href="{{ route('admin.recipes.index') }}"
                         class="inline-flex items-center justify-center px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-xs sm:text-sm font-bold transition">
@@ -369,12 +356,12 @@
         });
 
         // Tambah & hapus baris bahan / langkah
-        document.getElementById('add-ingredient').addEventListener('click', function () {
+        document.getElementById('add-ingredient').addEventListener('click', function() {
             const list = document.getElementById('ingredients-list');
             const row = document.createElement('div');
             row.className = 'flex items-center gap-2 ingredient-row';
             row.innerHTML = `
-                <input type="text" name="ingredients[]" placeholder="Contoh: 2 sdm nata de coco"
+                <input type="text" name="ingredients[]" placeholder="Contoh: 1 sachet Marimas Jeruk"
                     class="flex-1 min-w-0 px-3.5 py-2 rounded-xl border border-orange-200/80 bg-[#FFFDF9] focus:bg-white text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-orange-400 transition">
                 <button type="button" class="remove-row px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition cursor-pointer shrink-0">
                     Hapus
@@ -383,7 +370,7 @@
             list.appendChild(row);
         });
 
-        document.getElementById('add-step').addEventListener('click', function () {
+        document.getElementById('add-step').addEventListener('click', function() {
             const list = document.getElementById('steps-list');
             const row = document.createElement('div');
             row.className = 'flex items-center gap-2 step-row';
@@ -397,12 +384,112 @@
             list.appendChild(row);
         });
 
-        document.addEventListener('click', function (e) {
+        document.addEventListener('click', function(e) {
             if (!e.target.classList.contains('remove-row')) return;
             const row = e.target.closest('.ingredient-row, .step-row');
             const container = row ? row.parentElement : null;
             if (container && container.children.length > 1) {
                 row.remove();
+            }
+        });
+
+        // Handler komponen upload gambar (.image-upload-wrapper)
+        document.querySelectorAll('.image-upload-wrapper').forEach((wrapper) => {
+            const input = wrapper.querySelector('.upload-input');
+            const dropzone = wrapper.querySelector('.upload-dropzone');
+            const filenameEl = wrapper.querySelector('.upload-filename');
+            const errorEl = wrapper.querySelector('.upload-error');
+            const previewWrap = wrapper.querySelector('.upload-preview-wrap');
+            const previewImg = wrapper.querySelector('.upload-preview');
+            const removeBtn = wrapper.querySelector('.upload-remove');
+            const maxBytes = Number(wrapper.dataset.maxBytes || 2097152);
+            const maxMb = wrapper.dataset.maxMb || 2;
+            const defaultText = filenameEl ? filenameEl.textContent.trim() : 'Belum ada file dipilih';
+
+            const showError = (msg) => {
+                if (!errorEl) return;
+                errorEl.textContent = msg;
+                errorEl.classList.remove('hidden');
+            };
+
+            const clearError = () => {
+                if (!errorEl) return;
+                errorEl.textContent = '';
+                errorEl.classList.add('hidden');
+            };
+
+            const resetUpload = () => {
+                if (input) input.value = '';
+                if (filenameEl) filenameEl.textContent = defaultText;
+                if (previewImg) previewImg.src = '';
+                if (previewWrap) previewWrap.classList.add('hidden');
+                clearError();
+            };
+
+            const handleFile = (file) => {
+                clearError();
+                if (!file) {
+                    resetUpload();
+                    return;
+                }
+
+                if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+                    resetUpload();
+                    showError('Format file tidak didukung. Gunakan JPG, PNG, atau WEBP.');
+                    return;
+                }
+
+                if (file.size > maxBytes) {
+                    resetUpload();
+                    showError(`Ukuran file terlalu besar. Maksimal ${maxMb} MB.`);
+                    return;
+                }
+
+                const sizeKb = file.size < 1024 * 1024 ?
+                    `${Math.round(file.size / 1024)} KB` :
+                    `${(file.size / (1024 * 1024)).toFixed(2)} MB`;
+
+                if (filenameEl) {
+                    filenameEl.textContent = `${file.name} (${sizeKb})`;
+                }
+
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    if (previewImg && previewWrap) {
+                        previewImg.src = e.target.result;
+                        previewWrap.classList.remove('hidden');
+                    }
+                };
+                reader.readAsDataURL(file);
+            };
+
+            input?.addEventListener('change', (e) => handleFile(e.target.files[0]));
+            removeBtn?.addEventListener('click', resetUpload);
+
+            if (dropzone && input) {
+                ['dragenter', 'dragover'].forEach((evt) => {
+                    dropzone.addEventListener(evt, (e) => {
+                        e.preventDefault();
+                        dropzone.classList.add('border-orange-500', 'bg-orange-100/60');
+                    });
+                });
+
+                ['dragleave', 'drop'].forEach((evt) => {
+                    dropzone.addEventListener(evt, (e) => {
+                        e.preventDefault();
+                        dropzone.classList.remove('border-orange-500', 'bg-orange-100/60');
+                    });
+                });
+
+                dropzone.addEventListener('drop', (e) => {
+                    const file = e.dataTransfer?.files?.[0];
+                    if (!file) return;
+
+                    const dt = new DataTransfer();
+                    dt.items.add(file);
+                    input.files = dt.files;
+                    handleFile(file);
+                });
             }
         });
     </script>

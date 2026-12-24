@@ -16,11 +16,9 @@
 
 <body class="bg-[#FFFDF9] text-slate-900 min-h-screen antialiased selection:bg-orange-200 selection:text-orange-900">
 
-    <!-- Overlay Sidebar Mobile -->
     <div id="sidebarOverlay"
         class="fixed inset-0 bg-slate-900/45 backdrop-blur-[1px] z-40 hidden lg:hidden transition-opacity duration-200"></div>
 
-    <!-- Sidebar -->
     <aside id="sidebar"
         class="fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-orange-100 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out shadow-xl lg:shadow-none">
         <div class="h-16 px-5 border-b border-orange-100 flex items-center justify-between">
@@ -130,9 +128,7 @@
         </div>
     </aside>
 
-    <!-- Konten Utama -->
     <div class="lg:pl-64 flex flex-col min-h-screen">
-        <!-- Topbar Mobile -->
         <header class="sticky top-0 z-30 h-14 bg-white/95 backdrop-blur border-b border-orange-100 px-4 flex items-center justify-between lg:hidden">
             <div class="flex items-center gap-2.5">
                 <button id="openSidebar" type="button"
@@ -154,7 +150,6 @@
         </header>
 
         <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl w-full mx-auto">
-            <!-- Header Halaman -->
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
                 <div>
                     <div class="inline-flex items-center gap-2 text-xs font-bold text-orange-700 bg-orange-50 border border-orange-200/70 px-2.5 py-1 rounded-full mb-1.5">
@@ -171,7 +166,6 @@
                 </a>
             </div>
 
-            <!-- Kartu Form -->
             <div class="w-full max-w-3xl mx-auto bg-white rounded-3xl border border-orange-100 p-6 sm:p-8 shadow-sm">
                 <div class="mb-6">
                     <h2 class="text-lg font-extrabold text-slate-900">Informasi Akun Baru</h2>

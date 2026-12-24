@@ -42,7 +42,6 @@
 
 <body class="bg-[#FFFDF9] text-slate-800 antialiased selection:bg-orange-200 selection:text-orange-900">
 
-    {{-- NAVBAR --}}
     <nav class="sticky top-0 z-50 bg-white/85 backdrop-blur-lg border-b border-orange-100/90">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
 
@@ -97,7 +96,6 @@
                     <span class="max-w-[110px] truncate">{{ $navUser->name }}</span>
                 </a>
 
-                {{-- Lonceng notifikasi ditaruh di sini (masih di dalam @auth) --}}
                 @if(auth()->check() && auth()->user()->role === 'user')
                 <a href="{{ route('notifications.index') }}"
                     aria-label="Notifikasi"

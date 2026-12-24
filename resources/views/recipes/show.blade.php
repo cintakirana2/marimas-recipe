@@ -66,7 +66,6 @@
     }
     @endphp
 
-    {{-- NAVBAR --}}
     <nav class="sticky top-0 z-50 bg-white/90 backdrop-blur-lg border-b border-slate-200/70">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
             @php
@@ -106,7 +105,6 @@
 
     <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-6">
 
-        {{-- NOTIFIKASI --}}
         @if (session('success') || session('status'))
         <div class="animate-fade-up flex items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800 shadow-xs">
             <div class="flex items-center gap-2.5 min-w-0">
@@ -119,11 +117,9 @@
         </div>
         @endif
 
-        {{-- KARTU HERO UTAMA --}}
         <section class="animate-fade-up bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
             <div class="grid grid-cols-1 lg:grid-cols-12">
 
-                {{-- FOTO RESEP --}}
                 <div class="lg:col-span-6 relative aspect-[16/11] lg:aspect-auto lg:min-h-[380px] bg-slate-100 overflow-hidden">
                     <img src="{{ $imageUrl }}"
                         alt="{{ $recipe->title }}"
@@ -134,7 +130,6 @@
                     </span>
                 </div>
 
-                {{-- INFO & AKSI RESEP --}}
                 <div class="lg:col-span-6 p-5 sm:p-8 lg:p-10 flex flex-col justify-between gap-6 min-w-0">
                     <div class="min-w-0">
                         <div class="flex items-center gap-2.5 mb-4">
@@ -200,7 +195,6 @@
                             </div>
                         </div>
 
-                        {{-- TOMBOL AKSI (LIKE, SIMPAN & BAGIKAN) --}}
                         <div class="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-1">
                             @if (Route::has('recipes.like'))
                             @auth
@@ -253,10 +247,8 @@
             </div>
         </section>
 
-        {{-- KONTEN 2 KOLOM: BAHAN & LANGKAH --}}
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-            {{-- KOLOM KIRI: BAHAN-BAHAN (STICKY DI DESKTOP) --}}
             <aside class="lg:col-span-4 lg:sticky lg:top-24 bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 sm:p-6 min-w-0">
                 <div class="flex items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100">
                     <h2 class="text-lg font-extrabold text-slate-900">Bahan-Bahan</h2>
@@ -288,7 +280,6 @@
                 @endif
             </aside>
 
-            {{-- KOLOM KANAN: LANGKAH PEMBUATAN --}}
             <section class="lg:col-span-8 bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 sm:p-8 min-w-0">
                 <div class="flex items-center justify-between gap-2 mb-5 pb-3 border-b border-slate-100">
                     <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Langkah Pembuatan</h2>
@@ -316,7 +307,6 @@
             </section>
         </div>
 
-        {{-- KOMENTAR --}}
         <section id="komentar" class="w-full bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 sm:p-8 scroll-mt-24 min-w-0">
             <div class="flex items-center justify-between gap-2 mb-5 pb-3 border-b border-slate-100">
                 <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Komentar</h2>

@@ -68,7 +68,6 @@
 
     <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-6">
 
-        {{-- NOTIFIKASI --}}
         @if (session('success') || session('status'))
             <div class="animate-fade-up flex items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800 shadow-xs">
                 <div class="flex items-center gap-2.5 min-w-0">
@@ -81,7 +80,6 @@
             </div>
         @endif
 
-        {{-- HEADER HALAMAN --}}
         <header class="animate-fade-up bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div class="min-w-0">
                 <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-orange-50 text-orange-700 mb-2.5">
@@ -110,7 +108,6 @@
             </div>
         </header>
 
-        {{-- GRID RESEP TERSIMPAN --}}
         <section class="animate-fade-up">
             @if ($recipes->isEmpty())
                 <div class="bg-white rounded-3xl border border-slate-200/80 p-10 sm:p-14 text-center shadow-sm">

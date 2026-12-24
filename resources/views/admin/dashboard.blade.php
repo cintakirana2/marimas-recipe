@@ -16,11 +16,9 @@
 
 <body class="bg-[#FFFDF9] text-slate-900 min-h-screen antialiased selection:bg-orange-200 selection:text-orange-900">
 
-    <!-- Overlay Sidebar Mobile -->
     <div id="sidebarOverlay"
         class="fixed inset-0 bg-slate-900/45 backdrop-blur-[1px] z-40 hidden lg:hidden transition-opacity duration-200"></div>
 
-    <!-- Sidebar -->
     <aside id="sidebar"
         class="fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-orange-100 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out shadow-xl lg:shadow-none">
         <div class="h-16 px-5 border-b border-orange-100 flex items-center justify-between">
@@ -131,9 +129,7 @@
         
     </aside>
 
-    <!-- Konten Utama -->
     <div class="lg:pl-64 flex flex-col min-h-screen">
-        <!-- Topbar Mobile -->
         <header class="sticky top-0 z-30 h-14 bg-white/95 backdrop-blur border-b border-orange-100 px-4 flex items-center justify-between lg:hidden">
             <div class="flex items-center gap-2.5">
                 <button id="openSidebar" type="button"
@@ -157,7 +153,6 @@
         </header>
 
         <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl w-full mx-auto">
-            <!-- Header Halaman -->
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
                 <div>
                     <div class="inline-flex items-center gap-2 text-xs font-bold text-orange-700 bg-orange-50 border border-orange-200/70 px-2.5 py-1 rounded-full mb-1.5">
@@ -183,7 +178,6 @@
                 </div>
             </div>
 
-            <!-- Kartu Statistik -->
             <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
                 <div class="bg-white border border-orange-100 rounded-2xl p-4 sm:p-5 shadow-2xs hover:border-orange-200 transition">
                     <span class="text-xs font-bold text-slate-500">Total Resep</span>
@@ -203,7 +197,6 @@
                 </div>
             </section>
 
-            <!-- Tabel Daftar Resep Terbaru -->
             <section class="bg-white border border-orange-100 rounded-2xl overflow-hidden shadow-2xs">
                 <div class="px-4 sm:px-6 py-4 border-b border-orange-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <div>
@@ -212,7 +205,6 @@
                     </div>
 
                     <div class="flex items-center justify-between sm:justify-end gap-2">
-                        <!-- Filter Status Interaktif -->
                         <div class="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-bold" role="group" aria-label="Filter status resep">
                             <button type="button" data-filter="all"
                                 class="filter-btn px-2.5 py-1 rounded-lg bg-white text-slate-900 shadow-2xs transition cursor-pointer">

@@ -163,17 +163,12 @@
                         class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 focus:outline-none transition">{{ old('description') }}</textarea>
                 </div>
 
-                <div>
-                    <label for="image-input" class="block text-sm font-bold text-slate-700 mb-1.5">Gambar Resep</label>
-                    <input id="image-input" type="file" name="image" accept="image/jpeg,image/png,image/webp" required
-                        class="block w-full text-xs sm:text-sm text-slate-600 file:mr-4 file:rounded-xl file:border-0 file:bg-orange-50 file:px-4 file:py-2.5 file:font-bold file:text-orange-700 hover:file:bg-orange-100 cursor-pointer">
-                    <p class="text-xs text-slate-400 mt-1.5">Format JPG, PNG, atau WEBP (maks. 2 MB).</p>
-
-                    <div id="image-preview-wrap" class="hidden mt-3">
-                        <img id="image-preview" src="" alt="Pratinjau gambar resep"
-                            class="w-full max-h-64 object-cover rounded-2xl border border-slate-200 shadow-xs">
-                    </div>
-                </div>
+                <x-image-upload
+                    name="image"
+                    id="image-input"
+                    label="Gambar Resep"
+                    buttonText="Pilih Gambar Resep"
+                    :required="true" />
             </div>
 
             <div class="space-y-3 pt-6 border-t border-slate-100">
@@ -321,7 +316,6 @@
             refreshStepNumbers();
         });
 
-        const imageInput = document.getElementById('image-input');
         const previewWrap = document.getElementById('image-preview-wrap');
         const previewImg = document.getElementById('image-preview');
 
@@ -408,6 +402,107 @@
         })();
     </script>
     @endif
+
+    <script>
+        document.querySelectorAll('.image-upload-wrapper').forEach((wrapper) => {
+            const input = wrapper.querySelector('.upload-input');
+            const dropzone = wrapper.querySelector('.upload-dropzone');
+            const filenameEl = wrapper.querySelector('.upload-filename');
+            const errorEl = wrapper.querySelector('.upload-error');
+            const previewWrap = wrapper.querySelector('.upload-preview-wrap');
+            const previewImg = wrapper.querySelector('.upload-preview');
+            const removeBtn = wrapper.querySelector('.upload-remove');
+            const maxBytes = Number(wrapper.dataset.maxBytes || 2097152);
+            const maxMb = wrapper.dataset.maxMb || 2;
+            const defaultText = filenameEl ? filenameEl.textContent.trim() : 'Belum ada file dipilih';
+
+            const showError = (msg) => {
+                if (!errorEl) return;
+                errorEl.textContent = msg;
+                errorEl.classList.remove('hidden');
+            };
+
+            const clearError = () => {
+                if (!errorEl) return;
+                errorEl.textContent = '';
+                errorEl.classList.add('hidden');
+            };
+
+            const resetUpload = () => {
+                if (input) input.value = '';
+                if (filenameEl) filenameEl.textContent = defaultText;
+                if (previewImg) previewImg.src = '';
+                if (previewWrap) previewWrap.classList.add('hidden');
+                clearError();
+            };
+
+            const handleFile = (file) => {
+                clearError();
+                if (!file) {
+                    resetUpload();
+                    return;
+                }
+
+                if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+                    resetUpload();
+                    showError('Format file tidak didukung. Gunakan JPG, PNG, atau WEBP.');
+                    return;
+                }
+
+                if (file.size > maxBytes) {
+                    resetUpload();
+                    showError(`Ukuran file terlalu besar. Maksimal ${maxMb} MB.`);
+                    return;
+                }
+
+                const sizeKb = file.size < 1024 * 1024 ?
+                    `${Math.round(file.size / 1024)} KB` :
+                    `${(file.size / (1024 * 1024)).toFixed(2)} MB`;
+
+                if (filenameEl) {
+                    filenameEl.textContent = `${file.name} (${sizeKb})`;
+                }
+
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    if (previewImg && previewWrap) {
+                        previewImg.src = e.target.result;
+                        previewWrap.classList.remove('hidden');
+                    }
+                };
+                reader.readAsDataURL(file);
+            };
+
+            input?.addEventListener('change', (e) => handleFile(e.target.files[0]));
+            removeBtn?.addEventListener('click', resetUpload);
+
+            if (dropzone && input) {
+                ['dragenter', 'dragover'].forEach((evt) => {
+                    dropzone.addEventListener(evt, (e) => {
+                        e.preventDefault();
+                        dropzone.classList.add('border-orange-500', 'bg-orange-100/60');
+                    });
+                });
+
+                ['dragleave', 'drop'].forEach((evt) => {
+                    dropzone.addEventListener(evt, (e) => {
+                        e.preventDefault();
+                        dropzone.classList.remove('border-orange-500', 'bg-orange-100/60');
+                    });
+                });
+
+                dropzone.addEventListener('drop', (e) => {
+                    const file = e.dataTransfer?.files?.[0];
+                    if (!file) return;
+
+                    const dt = new DataTransfer();
+                    dt.items.add(file);
+                    input.files = dt.files;
+                    handleFile(file);
+                });
+            }
+        });
+    </script>
 </body>
 
 </html>

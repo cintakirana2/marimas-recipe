@@ -134,20 +134,12 @@
                         </span>
                     </label>
 
-                    <div class="flex-1 text-center sm:text-left min-w-0">
-                        <label for="avatar" class="block text-sm font-bold text-slate-800 mb-1 cursor-pointer">Foto Profil</label>
-                        <input id="avatar" type="file" name="avatar" accept="image/jpeg,image/png,image/webp" class="sr-only">
-                        <div class="flex flex-col sm:flex-row sm:items-center gap-2">
-                            <label for="avatar"
-                                class="inline-flex items-center justify-center gap-1.5 text-xs font-bold text-orange-700 bg-white hover:bg-orange-50 border border-orange-200 px-3.5 py-2 rounded-xl shadow-xs active:scale-[0.98] transition-all duration-150 cursor-pointer">
-                                <span>Pilih Foto Baru</span>
-                            </label>
-                            <span id="avatar-filename" class="text-[11px] sm:text-xs text-slate-500 truncate max-w-[200px] mx-auto sm:mx-0">
-                                Belum ada file baru dipilih
-                            </span>
-                        </div>
-                        <p class="text-[11px] text-slate-400 mt-1.5">JPG, PNG, atau WEBP (maks. 2 MB).</p>
-                    </div>
+                    <x-image-upload
+                        name="avatar"
+                        id="avatar-upload"
+                        label="Foto Profil"
+                        buttonText="Pilih Foto Baru"
+                        previewClass="w-28 h-28 object-cover" />
                 </div>
 
                 <div>
@@ -315,23 +307,127 @@
             });
         });
 
-        // Pratinjau foto profil & tampilkan nama file
-        const avatarInput = document.getElementById('avatar');
-        const avatarPreview = document.getElementById('avatar-preview');
-        const avatarFallback = document.getElementById('avatar-fallback');
-        const avatarFilename = document.getElementById('avatar-filename');
+        // Handler komponen upload gambar (.image-upload-wrapper)
+        document.querySelectorAll('.image-upload-wrapper').forEach((wrapper) => {
+            const input = wrapper.querySelector('.upload-input');
+            const dropzone = wrapper.querySelector('.upload-dropzone');
+            const filenameEl = wrapper.querySelector('.upload-filename');
+            const errorEl = wrapper.querySelector('.upload-error');
+            const previewWrap = wrapper.querySelector('.upload-preview-wrap');
+            const previewImg = wrapper.querySelector('.upload-preview');
+            const removeBtn = wrapper.querySelector('.upload-remove');
+            const maxBytes = Number(wrapper.dataset.maxBytes || 2097152);
+            const maxMb = wrapper.dataset.maxMb || 2;
+            const defaultText = filenameEl ? filenameEl.textContent.trim() : 'Belum ada file dipilih';
 
-        avatarInput?.addEventListener('change', () => {
-            const file = avatarInput.files && avatarInput.files[0];
-            if (!file) return;
-            avatarFilename.textContent = file.name;
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                avatarPreview.src = e.target.result;
-                avatarPreview.classList.remove('hidden');
-                avatarFallback?.classList.add('hidden');
+            const avatarPreview = document.getElementById('avatar-preview');
+            const avatarFallback = document.getElementById('avatar-fallback');
+            const initialAvatarSrc = avatarPreview?.getAttribute('src') || '';
+            const hadInitialAvatar = Boolean(initialAvatarSrc);
+
+            const showError = (msg) => {
+                if (!errorEl) return;
+                errorEl.textContent = msg;
+                errorEl.classList.remove('hidden');
             };
-            reader.readAsDataURL(file);
+
+            const clearError = () => {
+                if (!errorEl) return;
+                errorEl.textContent = '';
+                errorEl.classList.add('hidden');
+            };
+
+            const resetUpload = () => {
+                if (input) input.value = '';
+                if (filenameEl) filenameEl.textContent = defaultText;
+                if (previewImg) previewImg.src = '';
+                if (previewWrap) previewWrap.classList.add('hidden');
+                clearError();
+
+                if (avatarPreview && avatarFallback) {
+                    if (hadInitialAvatar) {
+                        avatarPreview.src = initialAvatarSrc;
+                        avatarPreview.classList.remove('hidden');
+                        avatarFallback.classList.add('hidden');
+                    } else {
+                        avatarPreview.src = '';
+                        avatarPreview.classList.add('hidden');
+                        avatarFallback.classList.remove('hidden');
+                    }
+                }
+            };
+
+            const handleFile = (file) => {
+                clearError();
+                if (!file) {
+                    resetUpload();
+                    return;
+                }
+
+                if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+                    resetUpload();
+                    showError('Format file tidak didukung. Gunakan JPG, PNG, atau WEBP.');
+                    return;
+                }
+
+                if (file.size > maxBytes) {
+                    resetUpload();
+                    showError(`Ukuran file terlalu besar. Maksimal ${maxMb} MB.`);
+                    return;
+                }
+
+                const sizeKb = file.size < 1024 * 1024 ?
+                    `${Math.round(file.size / 1024)} KB` :
+                    `${(file.size / (1024 * 1024)).toFixed(2)} MB`;
+
+                if (filenameEl) {
+                    filenameEl.textContent = `${file.name} (${sizeKb})`;
+                }
+
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const result = e.target.result;
+                    if (previewImg && previewWrap) {
+                        previewImg.src = result;
+                        previewWrap.classList.remove('hidden');
+                    }
+                    if (avatarPreview) {
+                        avatarPreview.src = result;
+                        avatarPreview.classList.remove('hidden');
+                        avatarFallback?.classList.add('hidden');
+                    }
+                };
+                reader.readAsDataURL(file);
+            };
+
+            input?.addEventListener('change', (e) => handleFile(e.target.files[0]));
+            removeBtn?.addEventListener('click', resetUpload);
+
+            if (dropzone && input) {
+                ['dragenter', 'dragover'].forEach((evt) => {
+                    dropzone.addEventListener(evt, (e) => {
+                        e.preventDefault();
+                        dropzone.classList.add('border-orange-500', 'bg-orange-100/60');
+                    });
+                });
+
+                ['dragleave', 'drop'].forEach((evt) => {
+                    dropzone.addEventListener(evt, (e) => {
+                        e.preventDefault();
+                        dropzone.classList.remove('border-orange-500', 'bg-orange-100/60');
+                    });
+                });
+
+                dropzone.addEventListener('drop', (e) => {
+                    const file = e.dataTransfer?.files?.[0];
+                    if (!file) return;
+
+                    const dt = new DataTransfer();
+                    dt.items.add(file);
+                    input.files = dt.files;
+                    handleFile(file);
+                });
+            }
         });
 
         // Toggle show/hide password

@@ -149,9 +149,7 @@
                     </p>
                 </div>
 
-                {{-- PENCARIAN & MODE BAHAN DI RUMAH --}}
                 <div class="mt-6 sm:mt-8 max-w-3xl mx-auto" x-data="{ mode: '{{ request('ingredients') ? 'bahan' : 'keyword' }}' }">
-                    {{-- Switch Mode --}}
                     <div class="flex flex-wrap items-center justify-center gap-2 mb-3">
                         <button
                             type="button"
@@ -169,7 +167,6 @@
                         </button>
                     </div>
 
-                    {{-- Form Cari Kata Kunci (LIVE AJAX) --}}
                     <form x-show="mode === 'keyword'" action="{{ route('recipes.catalog') }}" method="GET" @submit.prevent="fetchRecipes()">
                         <div class="flex items-center bg-white p-1.5 sm:p-2 rounded-2xl shadow-lg shadow-orange-900/5 border border-orange-200/70 focus-within:border-orange-400 focus-within:ring-4 focus-within:ring-orange-500/10 transition">
                             <svg class="w-5 h-5 text-orange-500 ml-2.5 sm:ml-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -194,7 +191,6 @@
                             </button>
                         </div>
 
-                        {{-- Quick Chip Rasa --}}
                         <div class="mt-3 flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 text-xs">
                             <span class="text-slate-400 font-medium">Populer:</span>
                             @foreach(['Jeruk', 'Mangga', 'Kelapa Muda', 'Cincau', 'Susu'] as $rasa)
@@ -208,7 +204,6 @@
                         </div>
                     </form>
 
-                    {{-- Form Cari Dari Bahan di Rumah (LIVE AJAX) --}}
                     <form x-show="mode === 'bahan'" x-cloak action="{{ route('recipes.catalog') }}" method="GET"
                         @submit.prevent="fetchRecipes()"
                         class="bg-white p-4 sm:p-5 rounded-2xl shadow-lg shadow-orange-900/5 border border-orange-200/80">
@@ -274,7 +269,6 @@
             </div>
         </header>
 
-        {{-- DAFTAR RESEP --}}
         <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-14 sm:pb-16">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
                 <div class="min-w-0">
@@ -302,12 +296,10 @@
                 </div>
             </div>
 
-            {{-- GRID RESEP (di-update otomatis lewat AJAX) --}}
             <div id="recipe-grid-container" :class="loading ? 'opacity-60 transition-opacity' : 'transition-opacity'">
                 @include('recipes._grid')
             </div>
 
-            {{-- PAGINATION --}}
             <div class="mt-10">
                 {{ $recipes->links() }}
             </div>

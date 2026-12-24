@@ -16,11 +16,9 @@
 
 <body class="bg-[#FFFDF9] text-slate-900 min-h-screen antialiased selection:bg-orange-200 selection:text-orange-900">
 
-    <!-- Overlay Sidebar Mobile -->
     <div id="sidebarOverlay"
         class="fixed inset-0 bg-slate-900/45 backdrop-blur-[1px] z-40 hidden lg:hidden transition-opacity duration-200"></div>
 
-    <!-- Sidebar -->
     <aside id="sidebar"
         class="fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-orange-100 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out shadow-xl lg:shadow-none">
         <div class="h-16 px-5 border-b border-orange-100 flex items-center justify-between">
@@ -102,7 +100,7 @@
                 @endif
             </a>
         </nav>
-<div class="p-3 border-t border-orange-100 space-y-1">
+        <div class="p-3 border-t border-orange-100 space-y-1">
             <form action="{{ route('logout') }}" method="POST">
                 @csrf
                 <button type="submit"
@@ -129,9 +127,7 @@
         </div>
     </aside>
 
-    <!-- Konten Utama -->
     <div class="lg:pl-64 flex flex-col min-h-screen">
-        <!-- Topbar Mobile -->
         <header class="sticky top-0 z-30 h-14 bg-white/95 backdrop-blur border-b border-orange-100 px-4 flex items-center justify-between lg:hidden">
             <div class="flex items-center gap-2.5">
                 <button id="openSidebar" type="button"
@@ -155,7 +151,6 @@
         </header>
 
         <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl w-full mx-auto">
-            <!-- Header Halaman -->
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
                 <div>
                     <div class="inline-flex items-center gap-2 text-xs font-bold text-orange-700 bg-orange-50 border border-orange-200/70 px-2.5 py-1 rounded-full mb-1.5">
@@ -171,7 +166,7 @@
                         class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white hover:bg-orange-50 text-slate-700 hover:text-orange-700 border border-orange-200/80 text-xs sm:text-sm font-bold transition">
                         Buka Katalog
                     </a>
-                   <a href="{{ route('admin.users.create') }}"
+                    <a href="{{ route('admin.users.create') }}"
                         class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-orange-600 to-amber-500 hover:from-orange-700 hover:to-amber-600 text-white text-xs sm:text-sm font-extrabold shadow-sm shadow-orange-500/25 hover:-translate-y-0.5 transition w-full sm:w-auto">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
@@ -182,13 +177,12 @@
             </div>
 
             @if(session('success'))
-                <div class="mb-5 px-4 py-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs sm:text-sm font-bold flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
-                    <span>{{ session('success') }}</span>
-                </div>
+            <div class="mb-5 px-4 py-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs sm:text-sm font-bold flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+                <span>{{ session('success') }}</span>
+            </div>
             @endif
 
-            <!-- Pencarian -->
             <form method="GET" action="{{ route('admin.users') }}"
                 class="bg-white border border-orange-100 rounded-2xl p-3.5 sm:p-4 mb-6 shadow-2xs flex flex-col sm:flex-row gap-2.5 sm:gap-3">
                 <input
@@ -199,10 +193,10 @@
                     class="flex-1 px-3.5 py-2 rounded-xl border border-orange-200/80 bg-[#FFFDF9] focus:bg-white text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-orange-400 transition">
                 <div class="flex items-center justify-end gap-2">
                     @if(request('search'))
-                        <a href="{{ route('admin.users') }}"
-                            class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-600 hover:bg-slate-50 transition">
-                            Reset
-                        </a>
+                    <a href="{{ route('admin.users') }}"
+                        class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-600 hover:bg-slate-50 transition">
+                        Reset
+                    </a>
                     @endif
                     <button type="submit"
                         class="px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs sm:text-sm font-bold transition cursor-pointer">
@@ -211,7 +205,6 @@
                 </div>
             </form>
 
-            <!-- Tabel Pengguna -->
             <section class="bg-white border border-orange-100 rounded-2xl overflow-hidden shadow-2xs">
                 <div class="px-4 sm:px-6 py-4 border-b border-orange-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <div>
@@ -224,7 +217,6 @@
                         <p class="text-xs text-slate-400 mt-0.5">Filter cepat berdasarkan peran akun</p>
                     </div>
 
-                    <!-- Filter Peran Interaktif -->
                     <div class="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-bold self-start sm:self-auto" role="group" aria-label="Filter peran pengguna">
                         <button type="button" data-filter="all"
                             class="filter-btn px-2.5 py-1 rounded-lg bg-white text-slate-900 shadow-2xs transition cursor-pointer">
@@ -253,46 +245,46 @@
                         </thead>
                         <tbody id="usersTableBody" class="divide-y divide-orange-100/70">
                             @forelse($users as $user)
-                                @php
-                                    $initial = strtoupper(mb_substr($user->name ?? 'U', 0, 1));
-                                    $roleLabel = $user->role ?? ($user->is_admin ? 'Admin' : 'Pengguna');
-                                    $isAdminRole = strtolower((string) $roleLabel) === 'admin' || ($user->is_admin ?? false);
-                                @endphp
-                                <tr data-role="{{ $isAdminRole ? 'admin' : 'user' }}"
-                                    class="user-row hover:bg-orange-50/40 transition">
-                                    <td class="py-3.5 px-4 sm:px-6">
-                                        <div class="flex items-center gap-3 min-w-[160px]">
-                                            <div class="w-10 h-10 rounded-xl bg-orange-50 border border-orange-200/70 flex items-center justify-center text-orange-700 font-extrabold text-sm shrink-0">
-                                                {{ $initial }}
-                                            </div>
-                                            <div class="font-bold text-slate-900 truncate max-w-[180px] sm:max-w-xs">{{ $user->name }}</div>
+                            @php
+                            $initial = strtoupper(mb_substr($user->name ?? 'U', 0, 1));
+                            $roleLabel = $user->role ?? ($user->is_admin ? 'Admin' : 'Pengguna');
+                            $isAdminRole = strtolower((string) $roleLabel) === 'admin' || ($user->is_admin ?? false);
+                            @endphp
+                            <tr data-role="{{ $isAdminRole ? 'admin' : 'user' }}"
+                                class="user-row hover:bg-orange-50/40 transition">
+                                <td class="py-3.5 px-4 sm:px-6">
+                                    <div class="flex items-center gap-3 min-w-[160px]">
+                                        <div class="w-10 h-10 rounded-xl bg-orange-50 border border-orange-200/70 flex items-center justify-center text-orange-700 font-extrabold text-sm shrink-0">
+                                            {{ $initial }}
                                         </div>
-                                    </td>
-                                    <td class="py-3.5 px-4 sm:px-6 text-slate-600 font-medium whitespace-nowrap">
-                                        {{ $user->email }}
-                                    </td>
-                                    <td class="py-3.5 px-4 sm:px-6 whitespace-nowrap">
-                                        @if($isAdminRole)
-                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-orange-50 text-orange-800 border border-orange-200/80">
-                                                <span class="w-1.5 h-1.5 rounded-full bg-orange-500"></span>
-                                                Admin
-                                            </span>
-                                        @else
-                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200/80">
-                                                {{ ucfirst((string) $roleLabel) }}
-                                            </span>
-                                        @endif
-                                    </td>
-                                    <td class="py-3.5 px-4 sm:px-6 text-slate-500 text-xs font-semibold whitespace-nowrap hidden sm:table-cell">
-                                        {{ optional($user->created_at)->format('d M Y') ?? '-' }}
-                                    </td>
-                                </tr>
+                                        <div class="font-bold text-slate-900 truncate max-w-[180px] sm:max-w-xs">{{ $user->name }}</div>
+                                    </div>
+                                </td>
+                                <td class="py-3.5 px-4 sm:px-6 text-slate-600 font-medium whitespace-nowrap">
+                                    {{ $user->email }}
+                                </td>
+                                <td class="py-3.5 px-4 sm:px-6 whitespace-nowrap">
+                                    @if($isAdminRole)
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-orange-50 text-orange-800 border border-orange-200/80">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-orange-500"></span>
+                                        Admin
+                                    </span>
+                                    @else
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200/80">
+                                        {{ ucfirst((string) $roleLabel) }}
+                                    </span>
+                                    @endif
+                                </td>
+                                <td class="py-3.5 px-4 sm:px-6 text-slate-500 text-xs font-semibold whitespace-nowrap hidden sm:table-cell">
+                                    {{ optional($user->created_at)->format('d M Y') ?? '-' }}
+                                </td>
+                            </tr>
                             @empty
-                                <tr id="emptyServerRow">
-                                    <td colspan="4" class="py-10 px-4 text-center text-slate-500 text-sm">
-                                        Belum ada data pengguna yang cocok atau tersedia.
-                                    </td>
-                                </tr>
+                            <tr id="emptyServerRow">
+                                <td colspan="4" class="py-10 px-4 text-center text-slate-500 text-sm">
+                                    Belum ada data pengguna yang cocok atau tersedia.
+                                </td>
+                            </tr>
                             @endforelse
                             <tr id="emptyFilterRow" class="hidden">
                                 <td colspan="4" class="py-8 px-4 text-center text-slate-500 text-sm">
@@ -304,9 +296,9 @@
                 </div>
 
                 @if(method_exists($users, 'links'))
-                    <div class="px-4 sm:px-6 py-3.5 border-t border-orange-100 bg-orange-50/30">
-                        {{ $users->withQueryString()->links() }}
-                    </div>
+                <div class="px-4 sm:px-6 py-3.5 border-t border-orange-100 bg-orange-50/30">
+                    {{ $users->withQueryString()->links() }}
+                </div>
                 @endif
             </section>
         </main>
