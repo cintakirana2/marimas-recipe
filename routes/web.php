@@ -20,7 +20,7 @@ Route::post('/logout', [AuthController::class, 'logout'])
     ->middleware('auth')
     ->name('logout');
 
-Route::middleware(['auth','admin'])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [AdminController::class, 'index'])->name('dashboard');
     Route::get('/users', [AdminController::class, 'users'])->name('users');
     Route::get('/users/create', [AdminController::class, 'createUser'])->name('users.create');
@@ -36,11 +36,17 @@ Route::middleware(['auth','admin'])->prefix('admin')->name('admin.')->group(func
 });
 
 Route::get('/', [RecipeController::class, 'index'])->name('recipes.index');
+Route::get('/recipes', function () {
+    return redirect()->route('recipes.catalog');
+});
 Route::get('/recipes/catalog', [RecipeController::class, 'catalog'])->name('recipes.catalog');
 
 Route::middleware('auth')->group(function () {
+    // Route spesifik resep diletakkan sebelum wildcard /recipes/{recipe:slug}
     Route::get('/recipes/create', [RecipeController::class, 'create'])->name('recipes.create');
     Route::post('/recipes', [RecipeController::class, 'store'])->name('recipes.store');
+    Route::get('/recipes/{recipe}/edit', [RecipeController::class, 'edit'])->name('recipes.edit');
+    Route::match(['put', 'patch'], '/recipes/{recipe}', [RecipeController::class, 'update'])->name('recipes.update');
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
@@ -57,6 +63,7 @@ Route::middleware('auth')->group(function () {
     Route::patch('/notifications/read-all', [NotificationController::class, 'markAllAsRead'])->name('notifications.readAll');
 });
 
+// Wildcard slug ditaruh di bawah agar tidak menabrak route /recipes/... lainnya
 Route::get('/recipes/{recipe:slug}', [RecipeController::class, 'show'])->name('recipes.show');
 
 Route::view('/kuis', 'kuis')->name('kuis');

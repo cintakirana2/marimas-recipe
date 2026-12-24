@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Upload Resep — Marimas Recipe</title>
+    <title>{{ isset($recipe) && $recipe->exists ? 'Edit Resep' : 'Upload Resep' }} — Marimas Recipe</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
@@ -17,82 +17,40 @@
             opacity: 0.45;
         }
 
-        @keyframes backdropFadeIn {
-            from {
-                opacity: 0;
-            }
-
-            to {
-                opacity: 1;
-            }
-        }
-
-        @keyframes backdropFadeOut {
-            from {
-                opacity: 1;
-            }
-
-            to {
-                opacity: 0;
-            }
-        }
-
-        @keyframes modalPopIn {
-            from {
-                opacity: 0;
-                transform: translateY(14px) scale(0.95);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0) scale(1);
-            }
-        }
-
-        @keyframes modalPopOut {
-            from {
-                opacity: 1;
-                transform: translateY(0) scale(1);
-            }
-
-            to {
-                opacity: 0;
-                transform: translateY(10px) scale(0.96);
-            }
-        }
-
-        .modal-backdrop-enter {
-            animation: backdropFadeIn 0.26s ease-out both;
-        }
-
-        .modal-backdrop-leave {
-            animation: backdropFadeOut 0.2s ease-in forwards;
-        }
-
-        .modal-card-enter {
-            animation: modalPopIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
-        }
-
-        .modal-card-leave {
-            animation: modalPopOut 0.2s cubic-bezier(0.4, 0, 1, 1) forwards;
-        }
-
         @media (prefers-reduced-motion: reduce) {
             body {
                 transition: none;
-            }
-
-            .modal-backdrop-enter,
-            .modal-backdrop-leave,
-            .modal-card-enter,
-            .modal-card-leave {
-                animation: none;
             }
         }
     </style>
 </head>
 
 <body class="bg-[#FFFDF9] text-slate-800 antialiased selection:bg-orange-200 selection:text-orange-900 overflow-x-hidden">
+    @php
+        $isEdit = isset($recipe) && $recipe->exists;
+        $reviewStatus = $isEdit ? ($recipe->review_status ?? ($recipe->is_published ? 'published' : 'pending_review')) : null;
+        $existingImage = ($isEdit && !empty($recipe->image)) ? asset($recipe->image) : '';
+        $removeImageOld = old('remove_image', '0');
+
+        $ingredientsList = old('ingredients');
+        if ($ingredientsList === null) {
+            $ingredientsList = ($isEdit && $recipe->relationLoaded('ingredients') && $recipe->ingredients->isNotEmpty())
+                ? $recipe->ingredients->sortBy('sort_order')->pluck('ingredient_name')->all()
+                : [''];
+        }
+
+        $stepsList = old('steps');
+        if ($stepsList === null) {
+            $stepsList = ($isEdit && $recipe->relationLoaded('steps') && $recipe->steps->isNotEmpty())
+                ? $recipe->steps->sortBy('step_number')->pluck('instruction')->all()
+                : [''];
+        }
+
+        $showPreviewInitially = ($existingImage !== '') && ($removeImageOld !== '1');
+        $initialSrc = $showPreviewInitially ? $existingImage : '';
+        $isImageRequired = (!$isEdit) || (($existingImage !== '') && ($removeImageOld === '1'));
+    @endphp
+
     <nav class="sticky top-0 z-40 bg-white/85 backdrop-blur-lg border-b border-orange-100/90">
         <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
             <a href="{{ route('recipes.index') }}" class="page-nav-link flex items-center gap-2.5 group shrink-0">
@@ -104,24 +62,61 @@
                 </span>
             </a>
 
-            <a href="{{ route('recipes.catalog') }}"
-                class="page-nav-link inline-flex items-center gap-2 text-sm font-bold text-slate-700 hover:text-orange-600 transition-colors shrink-0">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
-                </svg>
-                <span>Katalog</span>
-            </a>
+            <div class="flex items-center gap-4">
+                <a href="{{ route('recipes.saved') }}"
+                    class="page-nav-link inline-flex items-center gap-1.5 text-sm font-bold text-slate-700 hover:text-orange-600 transition-colors shrink-0">
+                    <span>Resep Tersimpan</span>
+                </a>
+                <a href="{{ route('recipes.catalog') }}"
+                    class="page-nav-link inline-flex items-center gap-1.5 text-sm font-bold text-slate-700 hover:text-orange-600 transition-colors shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+                    </svg>
+                    <span>Katalog</span>
+                </a>
+            </div>
         </div>
     </nav>
 
     <main class="max-w-3xl mx-auto py-8 sm:py-10 px-4 sm:px-6">
         <div class="mb-7">
-            <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-orange-700 bg-orange-100/80 px-3.5 py-1 rounded-full mb-2.5">
-                Bagikan Kreasi
-            </span>
-            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Upload Resep Baru</h1>
+            <div class="flex flex-wrap items-center gap-2 mb-2.5">
+                <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-orange-700 bg-orange-100/80 px-3.5 py-1 rounded-full">
+                    {{ $isEdit ? 'Perbarui Kreasi' : 'Bagikan Kreasi' }}
+                </span>
+
+                @if ($isEdit)
+                    @if ($reviewStatus === 'pending_re_review')
+                        <span class="inline-flex items-center text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
+                            Menunggu Review Ulang
+                        </span>
+                    @elseif ($reviewStatus === 'pending_review')
+                        <span class="inline-flex items-center text-xs font-bold px-3 py-1 rounded-full bg-sky-100 text-sky-800 border border-sky-200">
+                            Menunggu Review
+                        </span>
+                    @elseif ($recipe->is_published)
+                        <span class="inline-flex items-center text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
+                            Terbit
+                        </span>
+                    @endif
+
+                    @if (!empty($recipe->last_edited_at))
+                        <span class="inline-flex items-center text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 text-slate-700">
+                            Diperbarui {{ \Illuminate\Support\Carbon::parse($recipe->last_edited_at)->diffForHumans() }}
+                        </span>
+                    @endif
+                @endif
+            </div>
+
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                {{ $isEdit ? 'Edit Resep' : 'Upload Resep Baru' }}
+            </h1>
             <p class="text-sm text-slate-500 mt-1">
-                Tulis bahan dan langkah pembuatan dengan jelas supaya mudah diikuti siapa saja.
+                @if ($isEdit && $recipe->is_published)
+                    Resep ini sudah terbit. Menyimpan perubahan akan mengubah statusnya menjadi <strong>Menunggu Review Ulang</strong> oleh admin.
+                @else
+                    Tulis bahan dan langkah pembuatan dengan jelas supaya mudah diikuti siapa saja.
+                @endif
             </p>
         </div>
 
@@ -142,16 +137,26 @@
         </div>
         @endif
 
-        <form action="{{ route('recipes.store') }}" method="POST" enctype="multipart/form-data"
+        <form id="recipe-form"
+            data-is-edit="{{ $isEdit ? '1' : '0' }}"
+            data-has-image="{{ $existingImage !== '' ? '1' : '0' }}"
+            action="{{ $isEdit ? route('recipes.update', $recipe) : route('recipes.store') }}"
+            method="POST" enctype="multipart/form-data"
             class="space-y-7 bg-white p-5 sm:p-8 rounded-3xl shadow-sm border border-orange-100/90">
             @csrf
+            @if ($isEdit)
+                @method('PUT')
+            @endif
+
+            <input type="hidden" name="remove_image" id="remove-image-input" value="{{ $removeImageOld }}">
 
             <div class="space-y-4">
                 <h2 class="text-lg font-extrabold text-slate-900">Informasi Utama</h2>
 
                 <div>
                     <label for="title" class="block text-sm font-bold text-slate-700 mb-1.5">Judul Resep</label>
-                    <input id="title" type="text" name="title" value="{{ old('title') }}" required maxlength="120"
+                    <input id="title" type="text" name="title"
+                        value="{{ old('title', $isEdit ? $recipe->title : '') }}" required maxlength="150"
                         placeholder="Contoh: Es Mangga Susu Segar"
                         class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 focus:outline-none transition">
                 </div>
@@ -160,7 +165,22 @@
                     <label for="description" class="block text-sm font-bold text-slate-700 mb-1.5">Deskripsi</label>
                     <textarea id="description" name="description" rows="3" required maxlength="1000"
                         placeholder="Ceritakan singkat tentang kreasi resep ini..."
-                        class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 focus:outline-none transition">{{ old('description') }}</textarea>
+                        class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 focus:outline-none transition">{{ old('description', $isEdit ? $recipe->description : '') }}</textarea>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="prep_time" class="block text-sm font-bold text-slate-700 mb-1.5">Waktu Persiapan (menit)</label>
+                        <input id="prep_time" type="number" name="prep_time" min="1"
+                            value="{{ old('prep_time', $isEdit ? $recipe->prep_time : 15) }}"
+                            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 focus:outline-none transition">
+                    </div>
+                    <div>
+                        <label for="servings" class="block text-sm font-bold text-slate-700 mb-1.5">Porsi (orang)</label>
+                        <input id="servings" type="number" name="servings" min="1"
+                            value="{{ old('servings', $isEdit ? $recipe->servings : 2) }}"
+                            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 focus:outline-none transition">
+                    </div>
                 </div>
 
                 <x-image-upload
@@ -181,12 +201,12 @@
                 </div>
 
                 <div id="ingredients-container" class="space-y-2.5">
-                    @foreach (old('ingredients', ['']) as $ingredient)
+                    @foreach ($ingredientsList as $ingredient)
                     <div class="flex gap-2 dynamic-item">
-                        <input type="text" name="ingredients[]" value="{{ $ingredient }}" required maxlength="150"
+                        <input type="text" name="ingredients[]" value="{{ $ingredient }}" required maxlength="255"
                             placeholder="Contoh: 1 sachet Marimas rasa Mangga"
                             class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 focus:outline-none transition">
-                        <button type="button" onclick="removeDynamicItem(this)"
+                        <button type="button" data-remove-item
                             class="rounded-xl border border-slate-200 px-3.5 text-xs font-semibold text-slate-500 hover:bg-red-50 hover:text-red-600 hover:border-red-200 transition cursor-pointer">
                             Hapus
                         </button>
@@ -205,7 +225,7 @@
                 </div>
 
                 <div id="steps-container" class="space-y-2.5">
-                    @foreach (old('steps', ['']) as $index => $step)
+                    @foreach ($stepsList as $index => $step)
                     <div class="flex items-start gap-2.5 dynamic-item">
                         <span class="step-number mt-2.5 w-6 h-6 rounded-full bg-orange-100 text-orange-700 text-xs font-extrabold flex items-center justify-center shrink-0">
                             {{ $index + 1 }}
@@ -213,7 +233,7 @@
                         <textarea name="steps[]" rows="2" required maxlength="1000"
                             placeholder="Tuliskan langkah pembuatan..."
                             class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-800 placeholder-slate-400 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 focus:outline-none transition">{{ $step }}</textarea>
-                        <button type="button" onclick="removeDynamicItem(this)"
+                        <button type="button" data-remove-item
                             class="rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-semibold text-slate-500 hover:bg-red-50 hover:text-red-600 hover:border-red-200 transition cursor-pointer">
                             Hapus
                         </button>
@@ -223,19 +243,23 @@
             </div>
 
             <div class="pt-5 border-t border-slate-100 flex flex-col-reverse sm:flex-row justify-end gap-3">
-                <a href="{{ route('recipes.catalog') }}"
+                <a href="{{ route('recipes.saved') }}"
                     class="page-nav-link text-center rounded-xl border border-slate-300 px-5 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50 transition">
                     Batal
                 </a>
                 <button type="submit"
                     class="rounded-xl bg-gradient-to-r from-orange-600 to-amber-500 hover:from-orange-700 hover:to-amber-600 px-6 py-2.5 text-sm font-extrabold text-white shadow-md shadow-orange-600/20 transition cursor-pointer">
-                    Simpan Resep
+                    {{ $isEdit ? 'Simpan Perubahan' : 'Simpan Resep' }}
                 </button>
             </div>
         </form>
     </main>
 
     <script>
+        const recipeForm = document.getElementById('recipe-form');
+        const isEditMode = recipeForm ? recipeForm.dataset.isEdit === '1' : false;
+        const hasExistingImage = recipeForm ? recipeForm.dataset.hasImage === '1' : false;
+
         document.querySelectorAll('a.page-nav-link').forEach((link) => {
             link.addEventListener('click', (e) => {
                 const href = link.getAttribute('href') || '';
@@ -251,22 +275,31 @@
             });
         });
 
+        const ingredientsContainer = document.getElementById('ingredients-container');
+        const stepsContainer = document.getElementById('steps-container');
+
         function refreshStepNumbers() {
-            document.querySelectorAll('#steps-container .step-number').forEach((badge, idx) => {
+            stepsContainer.querySelectorAll('.step-number').forEach((badge, idx) => {
                 badge.textContent = idx + 1;
             });
         }
 
-        function removeDynamicItem(btn) {
-            const container = btn.closest('#ingredients-container, #steps-container');
-            if (container && container.querySelectorAll('.dynamic-item').length > 1) {
-                btn.closest('.dynamic-item').remove();
+        function handleDynamicContainerClick(e) {
+            const removeBtn = e.target.closest('[data-remove-item]');
+            if (!removeBtn) return;
+
+            const container = e.currentTarget;
+            const item = removeBtn.closest('.dynamic-item');
+            if (item && container.querySelectorAll('.dynamic-item').length > 1) {
+                item.remove();
                 refreshStepNumbers();
             }
         }
 
+        ingredientsContainer.addEventListener('click', handleDynamicContainerClick);
+        stepsContainer.addEventListener('click', handleDynamicContainerClick);
+
         document.getElementById('btn-add-ingredient').addEventListener('click', () => {
-            const container = document.getElementById('ingredients-container');
             const row = document.createElement('div');
             row.className = 'flex gap-2 dynamic-item';
 
@@ -274,28 +307,27 @@
             input.type = 'text';
             input.name = 'ingredients[]';
             input.required = true;
-            input.maxLength = 150;
+            input.maxLength = 255;
             input.placeholder = 'Contoh: Es batu secukupnya';
             input.className = 'flex-1 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 focus:outline-none transition';
 
             const delBtn = document.createElement('button');
             delBtn.type = 'button';
+            delBtn.setAttribute('data-remove-item', '');
             delBtn.textContent = 'Hapus';
             delBtn.className = 'rounded-xl border border-slate-200 px-3.5 text-xs font-semibold text-slate-500 hover:bg-red-50 hover:text-red-600 hover:border-red-200 transition cursor-pointer';
-            delBtn.addEventListener('click', () => removeDynamicItem(delBtn));
 
             row.append(input, delBtn);
-            container.appendChild(row);
+            ingredientsContainer.appendChild(row);
         });
 
         document.getElementById('btn-add-step').addEventListener('click', () => {
-            const container = document.getElementById('steps-container');
             const row = document.createElement('div');
             row.className = 'flex items-start gap-2.5 dynamic-item';
 
             const badge = document.createElement('span');
             badge.className = 'step-number mt-2.5 w-6 h-6 rounded-full bg-orange-100 text-orange-700 text-xs font-extrabold flex items-center justify-center shrink-0';
-            badge.textContent = container.querySelectorAll('.dynamic-item').length + 1;
+            badge.textContent = stepsContainer.querySelectorAll('.dynamic-item').length + 1;
 
             const textarea = document.createElement('textarea');
             textarea.name = 'steps[]';
@@ -307,33 +339,58 @@
 
             const delBtn = document.createElement('button');
             delBtn.type = 'button';
+            delBtn.setAttribute('data-remove-item', '');
             delBtn.textContent = 'Hapus';
             delBtn.className = 'rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-semibold text-slate-500 hover:bg-red-50 hover:text-red-600 hover:border-red-200 transition cursor-pointer';
-            delBtn.addEventListener('click', () => removeDynamicItem(delBtn));
 
             row.append(badge, textarea, delBtn);
-            container.appendChild(row);
+            stepsContainer.appendChild(row);
             refreshStepNumbers();
         });
 
         const previewWrap = document.getElementById('image-preview-wrap');
         const previewImg = document.getElementById('image-preview');
+        const previewCaption = document.getElementById('preview-caption');
+        const resetPreviewBtn = document.getElementById('btn-reset-preview');
+        const removeImageInput = document.getElementById('remove-image-input');
 
         imageInput.addEventListener('change', () => {
             const file = imageInput.files && imageInput.files[0];
             if (!file) {
-                previewWrap.classList.add('hidden');
-                previewImg.src = '';
+                if (!isEditMode || removeImageInput.value === '1') {
+                    previewWrap.classList.add('hidden');
+                    previewImg.src = '';
+                    previewCaption.textContent = '';
+                }
                 return;
             }
+
+            removeImageInput.value = '0';
+            imageInput.required = false;
             const reader = new FileReader();
             reader.onload = (e) => {
                 previewImg.src = e.target.result;
+                previewCaption.textContent = 'Pratinjau gambar baru (belum disimpan)';
                 previewWrap.classList.remove('hidden');
             };
             reader.readAsDataURL(file);
         });
+
+        resetPreviewBtn?.addEventListener('click', () => {
+            imageInput.value = '';
+            previewImg.src = '';
+            previewCaption.textContent = '';
+            previewWrap.classList.add('hidden');
+
+            if (isEditMode && hasExistingImage) {
+                removeImageInput.value = '1';
+                imageInput.required = true;
+            } else {
+                imageInput.required = true;
+            }
+        });
     </script>
+<<<<<<< HEAD
 
     @if (session('pending_review'))
     <div id="review-modal"
@@ -503,6 +560,8 @@
             }
         });
     </script>
+=======
+>>>>>>> 3138301 (create + edit)
 </body>
 
 </html>

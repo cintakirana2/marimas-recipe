@@ -9,12 +9,20 @@ class SavedRecipeController extends Controller
 {
     public function index(Request $request)
     {
-        $recipes = $request->user()
-            ->savedRecipes()
-            ->with('author')
+        $user = $request->user();
+
+        $recipes = Recipe::with('author')
             ->withCount(['likes', 'comments', 'savedByUsers'])
-            ->where('is_published', true)
-            ->latest('saved_recipes.created_at')
+            ->where(function ($query) use ($user) {
+                // Resep yang diupload oleh pengguna
+                $query->where('user_id', $user->id)
+
+                    // Resep yang disimpan dari katalog
+                    ->orWhereHas('savedByUsers', function ($saved) use ($user) {
+                        $saved->where('users.id', $user->id);
+                    });
+            })
+            ->latest()
             ->paginate(12)
             ->withQueryString();
 
@@ -24,7 +32,10 @@ class SavedRecipeController extends Controller
     public function toggle(Request $request, Recipe $recipe)
     {
         $user = $request->user();
-        $exists = $user->savedRecipes()->where('recipe_id', $recipe->id)->exists();
+
+        $exists = $user->savedRecipes()
+            ->where('recipe_id', $recipe->id)
+            ->exists();
 
         if ($exists) {
             $user->savedRecipes()->detach($recipe->id);
@@ -34,6 +45,8 @@ class SavedRecipeController extends Controller
             $message = 'Resep berhasil disimpan!';
         }
 
-        return back()->with('status', $message);
+        return redirect()
+            ->route('recipes.saved')
+            ->with('status', $message);
     }
 }
