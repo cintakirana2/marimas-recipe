@@ -81,8 +81,8 @@ class RecipeController extends Controller
         });
 
         return redirect()
-            ->route('recipes.saved')
-            ->with('success', 'Resep berhasil disimpan dan sedang menunggu kajian admin sebelum tampil di katalog.');
+            ->route('recipes.create')
+            ->with('pending_review', 'Resep berhasil disimpan dan sedang menunggu kajian admin sebelum tampil di katalog.');
     }
 
     public function show(Recipe $recipe)
