@@ -2,54 +2,132 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
+use App\Models\Recipe;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Validation\Rules\Password;
+use Illuminate\Validation\Rule;
 
 class ProfileController extends Controller
 {
-    public function edit(Request $request)
+    // HALAMAN PROFIL
+    public function edit()
     {
-        return view('profile.edit', [
-            'user' => $request->user(),
-        ]);
+        $user = Auth::user();
+
+        return view('profile.edit', compact('user'));
     }
 
+
+    // UPDATE INFORMASI DAN FOTO PROFIL
     public function update(Request $request)
     {
-        $user = $request->user();
+        $user = Auth::user();
 
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:100'],
-            'email' => ['required', 'email', 'max:150', 'unique:users,email,' . $user->id],
-            'avatar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+        $request->validate([
+            'name' => [
+                'required',
+                'string',
+                'max:100',
+            ],
+
+            'email' => [
+                'required',
+                'email',
+                'max:150',
+                Rule::unique('users', 'email')->ignore($user->id),
+            ],
+
+            'avatar' => [
+                'nullable',
+                'image',
+                'mimes:jpg,jpeg,png,webp',
+                'max:2048',
+            ],
         ]);
 
+        // Simpan nama dan email
+        $user->name = $request->name;
+        $user->email = $request->email;
+
+
+        // Jika pengguna mengunggah foto baru
         if ($request->hasFile('avatar')) {
-            if ($user->avatar && !str_starts_with($user->avatar, 'http')) {
+
+            // Hapus foto lama jika tersimpan di storage
+            if ($user->avatar && Storage::disk('public')->exists($user->avatar)) {
                 Storage::disk('public')->delete($user->avatar);
             }
-            $validated['avatar'] = $request->file('avatar')->store('avatars', 'public');
+    
+            // Simpan foto baru
+            $avatar = $request->file('avatar')
+                ->store('avatars', 'public');
+
+            $user->avatar = $avatar;
         }
 
-        $user->fill($validated);
         $user->save();
 
-        return back()->with('status', 'Profil berhasil diperbarui.');
+        return redirect()
+            ->route('profile.edit')
+            ->with('status', 'Profil berhasil diperbarui!');
     }
 
+  
+    // UPDATE PASSWORD
     public function updatePassword(Request $request)
     {
-        $validated = $request->validate([
-            'current_password' => ['required', 'current_password'],
-            'password' => ['required', 'confirmed', Password::min(8)],
+        $request->validate([
+            'current_password' => [
+                'required',
+                'current_password',
+            ],
+
+            'password' => [
+                'required',
+                'string',
+                'min:8',
+                'confirmed',
+            ],
+        ], [
+            'current_password.current_password' =>
+                'Password saat ini tidak sesuai.',
+
+            'password.min' =>
+                'Password baru minimal 8 karakter.',
+
+            'password.confirmed' =>
+                'Konfirmasi password tidak cocok.',
         ]);
 
-        $request->user()->update([
-            'password' => Hash::make($validated['password']),
-        ]);
+        $user = Auth::user();
 
-        return back()->with('password_status', 'Password berhasil diganti.');
+        // Simpan password baru
+        $user->password = Hash::make($request->password);
+
+        $user->save();
+
+        return redirect()
+            ->route('profile.edit')
+            ->with('password_status', 'Password berhasil diperbarui!');
+    }
+
+
+    // HALAMAN POSTINGAN SAYA
+    public function myRecipes()
+    {
+        $user = Auth::user();
+
+        // Mengambil resep milik pengguna yang sedang login
+        $userRecipes = Recipe::where('user_id', $user->id)
+            ->latest('updated_at')
+            ->paginate(12);
+
+        return view('profile.posts', compact(
+            'user',
+            'userRecipes'
+        ));
     }
 }

@@ -29,8 +29,10 @@ class AdminController extends Controller
         $keyword = $request->query('search');
 
         $users = User::when($keyword, function ($query, $keyword) {
-            $query->where('name', 'like', "%{$keyword}%")
-                ->orWhere('email', 'like', "%{$keyword}%");
+            $query->where(function ($q) use ($keyword) {
+                $q->where('name', 'like', "%{$keyword}%")
+                    ->orWhere('email', 'like', "%{$keyword}%");
+            });
         })
             ->latest()
             ->paginate(15);
@@ -44,8 +46,12 @@ class AdminController extends Controller
 
         $recipes = Recipe::with('author')
             ->when($keyword, function ($query, $keyword) {
-                $query->where('title', 'like', "%{$keyword}%")
-                    ->orWhereHas('author', fn($q) => $q->where('name', 'like', "%{$keyword}%"));
+                $query->where(function ($q) use ($keyword) {
+                    $q->where('title', 'like', "%{$keyword}%")
+                        ->orWhereHas('author', fn($author) =>
+                            $author->where('name', 'like', "%{$keyword}%")
+                        );
+                });
             })
             ->latest()
             ->paginate(12);
@@ -58,14 +64,15 @@ class AdminController extends Controller
         return view('admin.recipes-create');
     }
 
+    // Menyimpan resep baru dari admin
     public function storeRecipe(Request $request)
     {
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
             'prep_time_minutes' => ['nullable', 'integer', 'min:0'],
-            'cook_time_minutes' => ['nullable', 'integer', 'min:0'],
             'prep_time' => ['nullable', 'integer', 'min:1'],
+            'cook_time_minutes' => ['nullable', 'integer', 'min:0'],
             'servings' => ['nullable', 'integer', 'min:1'],
             'ingredients' => ['required', 'array', 'min:1'],
             'ingredients.*' => ['required', 'string', 'max:255'],
@@ -76,16 +83,30 @@ class AdminController extends Controller
         ]);
 
         $imagePath = null;
+
         if ($request->hasFile('image')) {
+            $directory = public_path('images/recipes');
+
+            if (!is_dir($directory)) {
+                mkdir($directory, 0755, true);
+            }
+
             $file = $request->file('image');
-            $filename = time() . '_' . Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)) . '.' . $file->getClientOriginalExtension();
-            $file->move(public_path('images/recipes'), $filename);
+
+            $filename = time() . '_' .
+                Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)) .
+                '.' . $file->getClientOriginalExtension();
+
+            $file->move($directory, $filename);
+
             $imagePath = 'images/recipes/' . $filename;
         }
 
+        // Membuat slug unik
         $baseSlug = Str::slug($validated['title']) ?: 'resep';
         $slug = $baseSlug;
         $counter = 2;
+
         while (Recipe::where('slug', $slug)->exists()) {
             $slug = "{$baseSlug}-{$counter}";
             $counter++;
@@ -97,18 +118,29 @@ class AdminController extends Controller
 
         $isPublished = $request->boolean('is_published');
 
-            DB::transaction(function () use ($validated, $imagePath, $slug, $prepTime, $isPublished) {
-                $recipe = Recipe::create([
-                    'user_id' => Auth::id(),
-                    'title' => $validated['title'],
-                    'slug' => $slug,
-                    'description' => $validated['description'] ?? '',
-                    'prep_time' => $prepTime,
-                    'servings' => $validated['servings'] ?? 2,
-                    'image' => $imagePath,
-                    'is_published' => $isPublished,
-                ]);
+        DB::transaction(function () use (
+            $validated,
+            $imagePath,
+            $slug,
+            $prepTime,
+            $isPublished
+        ) {
+            $recipe = Recipe::create([
+                'user_id' => Auth::id(),
+                'title' => $validated['title'],
+                'slug' => $slug,
+                'description' => $validated['description'] ?? '',
+                'prep_time_minutes' => $prepTime,
+                'cook_time_minutes' => $validated['cook_time_minutes'] ?? null,
+                'servings' => $validated['servings'] ?? 2,
+                'image' => $imagePath,
+                'is_published' => $isPublished,
+                'review_status' => $isPublished
+                    ? 'approved'
+                    : 'pending_review',
+            ]);
 
+            // Menyimpan bahan resep
             foreach (array_values($validated['ingredients']) as $index => $ingredient) {
                 $recipe->ingredients()->create([
                     'ingredient_name' => trim($ingredient),
@@ -116,6 +148,7 @@ class AdminController extends Controller
                 ]);
             }
 
+            // Menyimpan langkah memasak
             foreach (array_values($validated['steps']) as $index => $step) {
                 $recipe->steps()->create([
                     'step_number' => $index + 1,
@@ -128,48 +161,64 @@ class AdminController extends Controller
             ->route('admin.recipes.index')
             ->with('success', 'Resep baru berhasil ditambahkan.');
     }
+
+    // Halaman tambah pengguna
     public function createUser()
     {
-        return view('admin.users-create'); // sesuaikan path foldernya jika berbeda
+        return view('admin.users-create');
     }
 
-     public function storeUser(Request $request)
-        {
-            $validated = $request->validate([
-                'name' => ['required', 'string', 'max:255'],
-                'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-                'password' => ['required', 'string', 'min:8'],
-                'role' => ['required', 'in:user,admin'],
-            ]);
+    // Menyimpan pengguna baru
+    public function storeUser(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'password' => ['required', 'string', 'min:8'],
+            'role' => ['required', 'in:user,admin'],
+        ]);
 
-            User::create([
-                'name' => $validated['name'],
-                'email' => $validated['email'],
-                'password' => Hash::make($validated['password']),
-                'role' => $validated['role'],
-            ]);
+        User::create([
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'password' => Hash::make($validated['password']),
+            'role' => $validated['role'],
+        ]);
 
-            return redirect()->route('admin.users')->with('success', 'Pengguna baru berhasil ditambahkan.');
-        }
+        return redirect()
+            ->route('admin.users')
+            ->with('success', 'Pengguna baru berhasil ditambahkan.');
+    }
 
+    // Mengubah status publikasi resep
     public function togglePublish(Recipe $recipe)
     {
         $nextPublished = !$recipe->is_published;
-        $recipe->update(['is_published' => $nextPublished]);
+
+        $recipe->update([
+            'is_published' => $nextPublished,
+            'review_status' => $nextPublished
+                ? 'approved'
+                : 'pending_review',
+        ]);
 
         if ($nextPublished && $recipe->user_id) {
             UserNotification::create([
-                'user_id'   => $recipe->user_id,
+                'user_id' => $recipe->user_id,
                 'recipe_id' => $recipe->id,
-                'type'      => 'approved',
-                'title'     => 'Resep Kamu Disetujui!',
-                'message'   => "Resep \"{$recipe->title}\" sudah lolos kajian admin dan sekarang tayang di katalog.",
+                'type' => 'approved',
+                'title' => 'Resep Kamu Disetujui!',
+                'message' => "Resep \"{$recipe->title}\" sudah lolos kajian admin dan sekarang tayang di katalog.",
             ]);
         }
 
-        return back()->with('success', 'Status resep berhasil diperbarui.');
+        return back()->with(
+            'success',
+            'Status resep berhasil diperbarui.'
+        );
     }
 
+    // Menghapus resep
     public function destroyRecipe(Recipe $recipe)
     {
         if ($recipe->image && file_exists(public_path($recipe->image))) {
@@ -178,9 +227,13 @@ class AdminController extends Controller
 
         $recipe->delete();
 
-        return back()->with('success', 'Resep berhasil dihapus.');
+        return back()->with(
+            'success',
+            'Resep berhasil dihapus.'
+        );
     }
 
+    // Halaman kuis
     public function kuis(Request $request)
     {
         $keyword = $request->query('search');
@@ -189,7 +242,10 @@ class AdminController extends Controller
 
         if ($keyword) {
             $quizzes = $quizzes->filter(function ($quiz) use ($keyword) {
-                $title = is_array($quiz) ? ($quiz['title'] ?? '') : ($quiz->title ?? '');
+                $title = is_array($quiz)
+                    ? ($quiz['title'] ?? '')
+                    : ($quiz->title ?? '');
+
                 return stripos($title, $keyword) !== false;
             });
         }

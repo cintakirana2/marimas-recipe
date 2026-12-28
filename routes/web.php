@@ -1,3 +1,4 @@
+
 <?php
 
 use App\Http\Controllers\AdminController;
@@ -22,6 +23,7 @@ Route::post('/logout', [AuthController::class, 'logout'])
 
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [AdminController::class, 'index'])->name('dashboard');
+
     Route::get('/users', [AdminController::class, 'users'])->name('users');
     Route::get('/users/create', [AdminController::class, 'createUser'])->name('users.create');
     Route::post('/users', [AdminController::class, 'storeUser'])->name('users.store');
@@ -36,34 +38,72 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
 });
 
 Route::get('/', [RecipeController::class, 'index'])->name('recipes.index');
+
 Route::get('/recipes', function () {
     return redirect()->route('recipes.catalog');
 });
+
 Route::get('/recipes/catalog', [RecipeController::class, 'catalog'])->name('recipes.catalog');
 
 Route::middleware('auth')->group(function () {
-    // Route spesifik resep diletakkan sebelum wildcard /recipes/{recipe:slug}
+
+    // RESEP
     Route::get('/recipes/create', [RecipeController::class, 'create'])->name('recipes.create');
     Route::post('/recipes', [RecipeController::class, 'store'])->name('recipes.store');
+
     Route::get('/recipes/{recipe}/edit', [RecipeController::class, 'edit'])->name('recipes.edit');
-    Route::match(['put', 'patch'], '/recipes/{recipe}', [RecipeController::class, 'update'])->name('recipes.update');
 
+    Route::match(['put', 'patch'], '/recipes/{recipe}', [RecipeController::class, 'update'])
+        ->name('recipes.update');
+
+
+    // PROFIL
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
 
-    Route::get('/saved-recipes', [SavedRecipeController::class, 'index'])->name('recipes.saved');
-    Route::post('/recipes/{recipe}/save', [SavedRecipeController::class, 'toggle'])->name('recipes.save');
-    Route::post('/recipes/{recipe}/like', [RecipeInteractionController::class, 'toggleLike'])->name('recipes.like');
-    Route::post('/recipes/{recipe}/comments', [RecipeInteractionController::class, 'storeComment'])->name('recipes.comments.store');
-    Route::delete('/comments/{comment}', [RecipeInteractionController::class, 'destroyComment'])->name('recipes.comments.destroy');
+    Route::put('/profile/password', [ProfileController::class, 'updatePassword'])
+        ->name('profile.password');
 
-    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
-    Route::patch('/notifications/{notification}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
-    Route::patch('/notifications/read-all', [NotificationController::class, 'markAllAsRead'])->name('notifications.readAll');
+
+    // POSTINGAN SAYA
+    Route::get('/postingan-saya', [ProfileController::class, 'myRecipes'])
+        ->name('profile.posts');
+
+
+    // RESEP TERSIMPAN
+    Route::get('/saved-recipes', [SavedRecipeController::class, 'index'])
+        ->name('recipes.saved');
+
+    Route::post('/recipes/{recipe}/save', [SavedRecipeController::class, 'toggle'])
+        ->name('recipes.save');
+
+
+    // LIKE DAN KOMENTAR
+    Route::post('/recipes/{recipe}/like', [RecipeInteractionController::class, 'toggleLike'])
+        ->name('recipes.like');
+
+    Route::post('/recipes/{recipe}/comments', [RecipeInteractionController::class, 'storeComment'])
+        ->name('recipes.comments.store');
+
+    Route::delete('/comments/{comment}', [RecipeInteractionController::class, 'destroyComment'])
+        ->name('recipes.comments.destroy');
+
+
+    // NOTIFIKASI
+    Route::get('/notifications', [NotificationController::class, 'index'])
+        ->name('notifications.index');
+
+    Route::patch('/notifications/{notification}/read', [NotificationController::class, 'markAsRead'])
+        ->name('notifications.read');
+
+    Route::patch('/notifications/read-all', [NotificationController::class, 'markAllAsRead'])
+        ->name('notifications.readAll');
+
 });
 
-// Wildcard slug ditaruh di bawah agar tidak menabrak route /recipes/... lainnya
-Route::get('/recipes/{recipe:slug}', [RecipeController::class, 'show'])->name('recipes.show');
+// DETAIL RESEP
+Route::get('/recipes/{recipe:slug}', [RecipeController::class, 'show'])
+    ->name('recipes.show');
 
 Route::view('/kuis', 'kuis')->name('kuis');
