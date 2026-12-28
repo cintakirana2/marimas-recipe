@@ -27,28 +27,26 @@
 
 <body class="bg-[#FFFDF9] text-slate-800 antialiased selection:bg-orange-200 selection:text-orange-900 overflow-x-hidden">
     @php
-        $isEdit = isset($recipe) && $recipe->exists;
-        $reviewStatus = $isEdit ? ($recipe->review_status ?? ($recipe->is_published ? 'published' : 'pending_review')) : null;
-        $existingImage = ($isEdit && !empty($recipe->image)) ? asset($recipe->image) : '';
-        $removeImageOld = old('remove_image', '0');
+    $isEdit = isset($recipe) && $recipe->exists;
+    $reviewStatus = $isEdit ? ($recipe->review_status ?? ($recipe->is_published ? 'published' : 'pending_review')) : null;
+    $existingImage = ($isEdit && !empty($recipe->image)) ? asset($recipe->image) : '';
+    $removeImageOld = old('remove_image', '0');
 
-        $ingredientsList = old('ingredients');
-        if ($ingredientsList === null) {
-            $ingredientsList = ($isEdit && $recipe->relationLoaded('ingredients') && $recipe->ingredients->isNotEmpty())
-                ? $recipe->ingredients->sortBy('sort_order')->pluck('ingredient_name')->all()
-                : [''];
-        }
+    $ingredientsList = old('ingredients');
+    if ($ingredientsList === null) {
+    $ingredientsList = ($isEdit && $recipe->relationLoaded('ingredients') && $recipe->ingredients->isNotEmpty())
+    ? $recipe->ingredients->sortBy('sort_order')->pluck('ingredient_name')->all()
+    : [''];
+    }
 
-        $stepsList = old('steps');
-        if ($stepsList === null) {
-            $stepsList = ($isEdit && $recipe->relationLoaded('steps') && $recipe->steps->isNotEmpty())
-                ? $recipe->steps->sortBy('step_number')->pluck('instruction')->all()
-                : [''];
-        }
+    $stepsList = old('steps');
+    if ($stepsList === null) {
+    $stepsList = ($isEdit && $recipe->relationLoaded('steps') && $recipe->steps->isNotEmpty())
+    ? $recipe->steps->sortBy('step_number')->pluck('instruction')->all()
+    : [''];
+    }
 
-        $showPreviewInitially = ($existingImage !== '') && ($removeImageOld !== '1');
-        $initialSrc = $showPreviewInitially ? $existingImage : '';
-        $isImageRequired = (!$isEdit) || (($existingImage !== '') && ($removeImageOld === '1'));
+    $isImageRequired = (!$isEdit) || (($existingImage !== '') && ($removeImageOld === '1'));
     @endphp
 
     <nav class="sticky top-0 z-40 bg-white/85 backdrop-blur-lg border-b border-orange-100/90">
@@ -63,10 +61,6 @@
             </a>
 
             <div class="flex items-center gap-4">
-                <a href="{{ route('recipes.saved') }}"
-                    class="page-nav-link inline-flex items-center gap-1.5 text-sm font-bold text-slate-700 hover:text-orange-600 transition-colors shrink-0">
-                    <span>Resep Tersimpan</span>
-                </a>
                 <a href="{{ route('recipes.catalog') }}"
                     class="page-nav-link inline-flex items-center gap-1.5 text-sm font-bold text-slate-700 hover:text-orange-600 transition-colors shrink-0">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -86,25 +80,25 @@
                 </span>
 
                 @if ($isEdit)
-                    @if ($reviewStatus === 'pending_re_review')
-                        <span class="inline-flex items-center text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
-                            Menunggu Review Ulang
-                        </span>
-                    @elseif ($reviewStatus === 'pending_review')
-                        <span class="inline-flex items-center text-xs font-bold px-3 py-1 rounded-full bg-sky-100 text-sky-800 border border-sky-200">
-                            Menunggu Review
-                        </span>
-                    @elseif ($recipe->is_published)
-                        <span class="inline-flex items-center text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
-                            Terbit
-                        </span>
-                    @endif
+                @if ($reviewStatus === 'pending_re_review')
+                <span class="inline-flex items-center text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
+                    Menunggu Review Ulang
+                </span>
+                @elseif ($reviewStatus === 'pending_review')
+                <span class="inline-flex items-center text-xs font-bold px-3 py-1 rounded-full bg-sky-100 text-sky-800 border border-sky-200">
+                    Menunggu Review
+                </span>
+                @elseif ($recipe->is_published)
+                <span class="inline-flex items-center text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
+                    Terbit
+                </span>
+                @endif
 
-                    @if (!empty($recipe->last_edited_at))
-                        <span class="inline-flex items-center text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 text-slate-700">
-                            Diperbarui {{ \Illuminate\Support\Carbon::parse($recipe->last_edited_at)->diffForHumans() }}
-                        </span>
-                    @endif
+                @if (!empty($recipe->last_edited_at))
+                <span class="inline-flex items-center text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 text-slate-700">
+                    Diperbarui {{ \Illuminate\Support\Carbon::parse($recipe->last_edited_at)->diffForHumans() }}
+                </span>
+                @endif
                 @endif
             </div>
 
@@ -113,9 +107,9 @@
             </h1>
             <p class="text-sm text-slate-500 mt-1">
                 @if ($isEdit && $recipe->is_published)
-                    Resep ini sudah terbit. Menyimpan perubahan akan mengubah statusnya menjadi <strong>Menunggu Review Ulang</strong> oleh admin.
+                Resep ini sudah terbit. Menyimpan perubahan akan mengubah statusnya menjadi <strong>Menunggu Review Ulang</strong> oleh admin.
                 @else
-                    Tulis bahan dan langkah pembuatan dengan jelas supaya mudah diikuti siapa saja.
+                Tulis bahan dan langkah pembuatan dengan jelas supaya mudah diikuti siapa saja.
                 @endif
             </p>
         </div>
@@ -145,7 +139,7 @@
             class="space-y-7 bg-white p-5 sm:p-8 rounded-3xl shadow-sm border border-orange-100/90">
             @csrf
             @if ($isEdit)
-                @method('PUT')
+            @method('PUT')
             @endif
 
             <input type="hidden" name="remove_image" id="remove-image-input" value="{{ $removeImageOld }}">
@@ -188,7 +182,7 @@
                     id="image-input"
                     label="Gambar Resep"
                     buttonText="Pilih Gambar Resep"
-                    :required="true" />
+                    :required="$isImageRequired" />
             </div>
 
             <div class="space-y-3 pt-6 border-t border-slate-100">
@@ -255,10 +249,45 @@
         </form>
     </main>
 
+    @if (session('pending_review'))
+    <div id="review-modal"
+        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-xs">
+        <div id="review-modal-card"
+            class="w-full max-w-md bg-white rounded-3xl border border-orange-100 shadow-xl p-6 sm:p-7 text-center space-y-4">
+            <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mx-auto">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+            </div>
+
+            <div class="space-y-1.5">
+                <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">
+                    Sedang Dikaji Admin
+                </h2>
+                <p class="text-sm text-slate-600 leading-relaxed">
+                    {{ session('pending_review') }}
+                </p>
+            </div>
+
+            <div class="pt-2 flex flex-col-reverse sm:flex-row items-center justify-center gap-2.5">
+                <a href="{{ route('recipes.catalog') }}"
+                    class="page-nav-link w-full sm:w-auto inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-sm font-bold border border-slate-200 text-slate-700 hover:bg-slate-50 transition">
+                    Ke Katalog
+                </a>
+                <button type="button" id="close-review-modal"
+                    class="w-full sm:w-auto inline-flex items-center justify-center px-5 py-2.5 rounded-xl text-sm font-bold bg-gradient-to-r from-orange-600 to-amber-500 hover:from-orange-700 hover:to-amber-600 text-white shadow-sm active:scale-[0.98] transition-all cursor-pointer">
+                    Mengerti
+                </button>
+            </div>
+        </div>
+    </div>
+    @endif
+
     <script>
         const recipeForm = document.getElementById('recipe-form');
         const isEditMode = recipeForm ? recipeForm.dataset.isEdit === '1' : false;
         const hasExistingImage = recipeForm ? recipeForm.dataset.hasImage === '1' : false;
+        const removeImageInput = document.getElementById('remove-image-input');
 
         document.querySelectorAll('a.page-nav-link').forEach((link) => {
             link.addEventListener('click', (e) => {
@@ -348,119 +377,7 @@
             refreshStepNumbers();
         });
 
-        const previewWrap = document.getElementById('image-preview-wrap');
-        const previewImg = document.getElementById('image-preview');
-        const previewCaption = document.getElementById('preview-caption');
-        const resetPreviewBtn = document.getElementById('btn-reset-preview');
-        const removeImageInput = document.getElementById('remove-image-input');
-
-        imageInput.addEventListener('change', () => {
-            const file = imageInput.files && imageInput.files[0];
-            if (!file) {
-                if (!isEditMode || removeImageInput.value === '1') {
-                    previewWrap.classList.add('hidden');
-                    previewImg.src = '';
-                    previewCaption.textContent = '';
-                }
-                return;
-            }
-
-            removeImageInput.value = '0';
-            imageInput.required = false;
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                previewImg.src = e.target.result;
-                previewCaption.textContent = 'Pratinjau gambar baru (belum disimpan)';
-                previewWrap.classList.remove('hidden');
-            };
-            reader.readAsDataURL(file);
-        });
-
-        resetPreviewBtn?.addEventListener('click', () => {
-            imageInput.value = '';
-            previewImg.src = '';
-            previewCaption.textContent = '';
-            previewWrap.classList.add('hidden');
-
-            if (isEditMode && hasExistingImage) {
-                removeImageInput.value = '1';
-                imageInput.required = true;
-            } else {
-                imageInput.required = true;
-            }
-        });
-    </script>
-<<<<<<< HEAD
-
-    @if (session('pending_review'))
-    <div id="review-modal"
-        class="modal-backdrop-enter fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-xs">
-        <div id="review-modal-card"
-            class="modal-card-enter w-full max-w-md bg-white rounded-3xl border border-orange-100 shadow-xl p-6 sm:p-7 text-center space-y-4">
-            <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mx-auto">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-            </div>
-
-            <div class="space-y-1.5">
-                <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">
-                    Sedang Dikaji Admin
-                </h2>
-                <p class="text-sm text-slate-600 leading-relaxed">
-                    {{ session('pending_review') }}
-                </p>
-            </div>
-
-            <div class="pt-2 flex flex-col-reverse sm:flex-row items-center justify-center gap-2.5">
-                <a href="{{ route('recipes.catalog') }}"
-                    class="page-nav-link w-full sm:w-auto inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-sm font-bold border border-slate-200 text-slate-700 hover:bg-slate-50 transition">
-                    Ke Katalog
-                </a>
-                <button type="button" id="close-review-modal"
-                    class="w-full sm:w-auto inline-flex items-center justify-center px-5 py-2.5 rounded-xl text-sm font-bold bg-gradient-to-r from-orange-600 to-amber-500 hover:from-orange-700 hover:to-amber-600 text-white shadow-sm active:scale-[0.98] transition-all cursor-pointer">
-                    Mengerti
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <script>
-        (function() {
-            const modal = document.getElementById('review-modal');
-            const card = document.getElementById('review-modal-card');
-            const closeBtn = document.getElementById('close-review-modal');
-            let isClosing = false;
-
-            const closeModal = () => {
-                if (!modal || !card || isClosing) return;
-                isClosing = true;
-                modal.classList.remove('modal-backdrop-enter');
-                card.classList.remove('modal-card-enter');
-                modal.classList.add('modal-backdrop-leave');
-                card.classList.add('modal-card-leave');
-
-                setTimeout(() => {
-                    modal.remove();
-                }, 200);
-            };
-
-            closeBtn?.addEventListener('click', closeModal);
-            modal?.addEventListener('click', (e) => {
-                if (card && !card.contains(e.target)) {
-                    closeModal();
-                }
-            });
-            document.addEventListener('keydown', (e) => {
-                if (e.key === 'Escape') {
-                    closeModal();
-                }
-            });
-        })();
-    </script>
-    @endif
-
-    <script>
+        // Handler komponen upload gambar (.image-upload-wrapper)
         document.querySelectorAll('.image-upload-wrapper').forEach((wrapper) => {
             const input = wrapper.querySelector('.upload-input');
             const dropzone = wrapper.querySelector('.upload-dropzone');
@@ -491,6 +408,11 @@
                 if (previewImg) previewImg.src = '';
                 if (previewWrap) previewWrap.classList.add('hidden');
                 clearError();
+
+                if (isEditMode && hasExistingImage && removeImageInput) {
+                    removeImageInput.value = '1';
+                    if (input) input.required = true;
+                }
             };
 
             const handleFile = (file) => {
@@ -511,6 +433,9 @@
                     showError(`Ukuran file terlalu besar. Maksimal ${maxMb} MB.`);
                     return;
                 }
+
+                if (removeImageInput) removeImageInput.value = '0';
+                if (input) input.required = false;
 
                 const sizeKb = file.size < 1024 * 1024 ?
                     `${Math.round(file.size / 1024)} KB` :
@@ -559,9 +484,23 @@
                 });
             }
         });
+
+        // Handler modal review (jika ada)
+        const reviewModal = document.getElementById('review-modal');
+        if (reviewModal) {
+            const card = document.getElementById('review-modal-card');
+            const closeBtn = document.getElementById('close-review-modal');
+            const closeModal = () => reviewModal.remove();
+
+            closeBtn?.addEventListener('click', closeModal);
+            reviewModal.addEventListener('click', (e) => {
+                if (card && !card.contains(e.target)) closeModal();
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') closeModal();
+            });
+        }
     </script>
-=======
->>>>>>> 3138301 (create + edit)
 </body>
 
 </html>
