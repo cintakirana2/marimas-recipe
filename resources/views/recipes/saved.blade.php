@@ -37,31 +37,18 @@
 <body class="bg-[#FAF8F5] text-slate-800 antialiased selection:bg-orange-200 selection:text-orange-900 overflow-x-hidden">
 
     <nav class="sticky top-0 z-50 bg-white/90 backdrop-blur-lg border-b border-slate-200/70">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-            <a href="{{ route('recipes.catalog') }}"
-               class="page-nav-link inline-flex items-center gap-2 text-sm font-bold text-slate-700 hover:text-orange-600 transition-colors shrink-0">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
-                </svg>
-                <span>Katalog</span>
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+            <a href="{{ route('recipes.index') }}" class="page-nav-link flex items-center gap-2.5 group shrink-0">
+                <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-500 via-amber-500 to-yellow-400 flex items-center justify-center text-white font-extrabold text-base shadow-sm shadow-orange-500/20 group-hover:scale-105 transition">
+                    M
+                </span>
+                <span class="text-lg font-extrabold tracking-tight text-slate-900">
+                    Marimas <span class="text-orange-600">Recipe</span>
+                </span>
             </a>
 
-            <div class="flex items-center gap-3 sm:gap-5">
-                <a href="{{ route('recipes.index') }}" class="page-nav-link flex items-center gap-2 group shrink-0">
-                    <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-orange-500 to-amber-500 flex items-center justify-center text-white font-extrabold text-sm shadow-sm group-hover:scale-105 transition-transform">
-                        M
-                    </span>
-                    <span class="text-base font-extrabold tracking-tight text-slate-900 hidden sm:inline">
-                        Marimas <span class="text-orange-600">Recipe</span>
-                    </span>
-                </a>
-
-                @if (Route::has('profile.edit'))
-                    <a href="{{ route('profile.edit') }}"
-                       class="page-nav-link inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-orange-50 text-slate-700 hover:text-orange-700 transition shrink-0">
-                        <span>Profil</span>
-                    </a>
-                @endif
+            <div class="flex items-center gap-2 sm:gap-3">
+                @include('partials.user-nav-links')
             </div>
         </div>
     </nav>
