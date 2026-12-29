@@ -113,7 +113,7 @@
                 </div>
             </div>
 
-            <div id="notificationsList" class="divide-y divide-orange-100/70">
+<div id="notificationsList" class="divide-y divide-orange-100/70">
                 @forelse($notifications as $item)
                 @php
                 $id = is_array($item) ? ($item['id'] ?? null) : ($item->id ?? null);
@@ -124,6 +124,7 @@
                 $recipeSlug = is_array($item) ? ($item['recipe_slug'] ?? null) : ($item->recipe_slug ?? null);
                 $readAt = is_array($item) ? ($item['read_at'] ?? null) : ($item->read_at ?? null);
                 $createdAt = is_array($item) ? ($item['created_at'] ?? null) : ($item->created_at ?? null);
+                $isDeletedByAdmin =$type === 'deleted_by_admin';
                 @endphp
 
                 <div data-read-state="{{ $readAt ? 'read' : 'unread' }}"
@@ -134,7 +135,11 @@
                             <span class="w-2 h-2 rounded-full bg-orange-500 shrink-0"></span>
                             @endif
                             <h3 class="font-bold text-sm text-slate-900">{{ $title }}</h3>
-                            @if($type)
+                            @if($isDeletedByAdmin)
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                                Dihapus oleh Admin
+                            </span>
+                            @elseif($type)
                             <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-orange-50 text-orange-800 border border-orange-200/70">
                                 {{ $type }}
                             </span>
@@ -149,7 +154,7 @@
                             @if($createdAt)
                             <span>{{ \Carbon\Carbon::parse($createdAt)->diffForHumans() }}</span>
                             @endif
-                            @if($recipeSlug && $recipeTitle)
+                            @if(!$isDeletedByAdmin && $recipeSlug &&$recipeTitle)
                             <a href="{{ route('recipes.show', $recipeSlug) }}"
                                 class="page-nav-link text-orange-600 hover:text-orange-700 hover:underline font-bold">
                                 Lihat Resep: {{ $recipeTitle }} &rarr;
@@ -159,7 +164,7 @@
                     </div>
 
                     <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
-                        @if(!$readAt && $id)
+                        @if(!$readAt &&$id)
                         <form action="{{ route('notifications.read', $id) }}" method="POST">
                             @csrf
                             @method('PATCH')

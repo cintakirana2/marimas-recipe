@@ -103,7 +103,7 @@
             </a>
         </nav>
 
-       <div class="p-3 border-t border-orange-100 space-y-1">
+        <div class="p-3 border-t border-orange-100 space-y-1">
             <form action="{{ route('logout') }}" method="POST">
                 @csrf
                 <button type="submit"
@@ -169,17 +169,9 @@
 
                 <div class="flex flex-wrap items-center gap-2.5">
                     <a href="{{ route('recipes.catalog') }}"
-                        class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white hover:bg-orange-50 text-slate-700 hover:text-orange-700 border border-orange-200/80 text-xs sm:text-sm font-bold transition">
+                        class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white hover:bg-orange-50 text-slate-700 hover:text-orange-700 border border-orange-200/80 text-xs sm:text-sm font-bold transition">
                         Buka Katalog
                     </a>
-                    <form action="{{ route('notifications.readAll') }}" method="POST" class="w-full sm:w-auto">
-                        @csrf
-                        @method('PATCH')
-                        <button type="submit"
-                            class="inline-flex items-center justify-center w-full sm:w-auto px-4 py-2.5 rounded-xl bg-gradient-to-r from-orange-600 to-amber-500 hover:from-orange-700 hover:to-amber-600 text-white text-xs sm:text-sm font-extrabold shadow-sm shadow-orange-500/25 hover:-translate-y-0.5 transition cursor-pointer">
-                            Tandai Semua Dibaca
-                        </button>
-                    </form>
                 </div>
             </div>
 
@@ -235,7 +227,7 @@
                         @endphp
                         <div data-read-state="{{ $readAt ? 'read' : 'unread' }}"
                             class="notif-item p-4 sm:px-6 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition hover:bg-orange-50/30 {{ $readAt ? 'bg-white' : 'bg-orange-50/45' }}">
-                            <div class="space-y-1 min-w-0">
+                            <div class="min-w-0 flex-1 space-y-1">
                                 <div class="flex flex-wrap items-center gap-2">
                                     @if(! $readAt)
                                         <span class="w-2 h-2 rounded-full bg-orange-500 shrink-0"></span>
@@ -267,18 +259,13 @@
                             </div>
 
                             <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
-                                @if(! $readAt && $id)
-                                    <form action="{{ route('notifications.read', $id) }}" method="POST">
-                                        @csrf
-                                        @method('PATCH')
-                                        <button type="submit"
-                                            class="px-3 py-1.5 rounded-xl bg-orange-50/80 hover:bg-orange-100 text-orange-700 border border-orange-200/80 text-xs font-bold transition cursor-pointer">
-                                            Tandai Dibaca
-                                        </button>
-                                    </form>
-                                @else
-                                    <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-500 border border-slate-200/70">
+                                @if($readAt)
+                                    <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-500 border border-slate-200/70 whitespace-nowrap">
                                         Dibaca
+                                    </span>
+                                @else
+                                    <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-orange-50 text-orange-700 border border-orange-200/80 whitespace-nowrap">
+                                        Belum Dibaca
                                     </span>
                                 @endif
                             </div>

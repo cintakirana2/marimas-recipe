@@ -218,21 +218,41 @@ class AdminController extends Controller
         );
     }
 
-    // Menghapus resep
-    public function destroyRecipe(Recipe $recipe)
+// Menghapus resep + mengirim alasan moderasi ke pemilik resep
+    public function destroyRecipe(Request $request, Recipe $recipe)
     {
-        if ($recipe->image && file_exists(public_path($recipe->image))) {
-            unlink(public_path($recipe->image));
+        $validated = $request->validate([
+            'reason' => ['required', 'string', 'max:255'],
+        ]);
+
+        $reason = trim($validated['reason']);
+        $recipeTitle = $recipe->title;
+        $recipeOwnerId = $recipe->user_id;
+
+        if ($recipe->image) {
+            $publicImagePath = public_path($recipe->image);
+            if (!str_starts_with($recipe->image, 'http') && file_exists($publicImagePath)) {
+                @unlink($publicImagePath);
+            }
+        }
+
+        if ($recipeOwnerId) {
+            UserNotification::create([
+                'user_id' => $recipeOwnerId,
+                'recipe_id' => null,
+                'type' => 'deleted_by_admin',
+                'title' => 'Dihapus oleh Admin: ' . $recipeTitle,
+                'message' => "Resep \"{$recipeTitle}\" telah dihapus oleh admin. Alasan: {$reason}.",
+            ]);
         }
 
         $recipe->delete();
 
         return back()->with(
             'success',
-            'Resep berhasil dihapus.'
+            'Resep berhasil dihapus dan alasan moderasi telah dikirim.'
         );
     }
-
     // Halaman kuis
     public function kuis(Request $request)
     {

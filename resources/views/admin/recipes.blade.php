@@ -103,7 +103,7 @@
             </a>
         </nav>
 
-       <div class="p-3 border-t border-orange-100 space-y-1">
+        <div class="p-3 border-t border-orange-100 space-y-1">
             <form action="{{ route('logout') }}" method="POST">
                 @csrf
                 <button type="submit"
@@ -316,15 +316,12 @@
                                                 </button>
                                             </form>
 
-                                            <form action="{{ route('admin.recipes.destroy', $recipe->id) }}" method="POST"
-                                                onsubmit="return confirm('Yakin ingin menghapus resep ini?')" class="inline">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit"
-                                                    class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200/80 text-xs font-bold transition cursor-pointer">
-                                                    Hapus
-                                                </button>
-                                            </form>
+                                            <button type="button"
+                                                data-delete-url="{{ route('admin.recipes.destroy', $recipe->id) }}"
+                                                data-recipe-title="{{ $recipe->title }}"
+                                                class="open-delete-modal px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200/80 text-xs font-bold transition cursor-pointer">
+                                                Hapus
+                                            </button>
                                         </div>
                                     </td>
                                 </tr>
@@ -353,6 +350,56 @@
         </main>
     </div>
 
+    <!-- Modal Konfirmasi Hapus Resep -->
+    <div id="deleteRecipeModal"
+        class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-[1px] p-4">
+        <div class="bg-white border border-orange-100 rounded-2xl max-w-md w-full p-5 shadow-xl">
+            <h3 class="text-base font-extrabold text-slate-900">Konfirmasi Hapus Resep</h3>
+            <p class="text-xs text-slate-500 mt-1">
+                Resep <span id="deleteModalRecipeTitle" class="font-bold text-slate-800"></span> akan dihapus dan pemiliknya akan menerima pemberitahuan.
+            </p>
+
+            <form id="deleteRecipeForm" method="POST" class="mt-4 space-y-3">
+                @csrf
+                @method('DELETE')
+
+                <div>
+                    <label for="deleteReasonInput" class="block text-xs font-bold text-slate-700 mb-1">
+                        Alasan Penghapusan
+                    </label>
+                    <div class="flex flex-wrap gap-1.5 mb-2">
+                        <button type="button" data-reason="Informasi kurang lengkap atau tidak jelas"
+                            class="quick-reason-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-orange-50 hover:bg-orange-100 text-orange-800 border border-orange-200/80 transition cursor-pointer">
+                            Info kurang jelas
+                        </button>
+                        <button type="button" data-reason="Tidak memenuhi ketentuan konten"
+                            class="quick-reason-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-orange-50 hover:bg-orange-100 text-orange-800 border border-orange-200/80 transition cursor-pointer">
+                            Melanggar ketentuan
+                        </button>
+                        <button type="button" data-reason="Foto atau langkah pembuatan kurang sesuai"
+                            class="quick-reason-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-orange-50 hover:bg-orange-100 text-orange-800 border border-orange-200/80 transition cursor-pointer">
+                            Foto/langkah kurang sesuai
+                        </button>
+                    </div>
+                    <input id="deleteReasonInput" type="text" name="reason" required maxlength="255"
+                        placeholder="Pilih alasan di atas atau ketik alasan sendiri..."
+                        class="w-full px-3 py-2 rounded-xl border border-orange-200/80 bg-[#FFFDF9] text-sm text-slate-800 focus:outline-none focus:border-orange-400">
+                </div>
+
+                <div class="flex items-center justify-end gap-2 pt-2">
+                    <button type="button" id="cancelDeleteModal"
+                        class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-600 hover:bg-slate-50 cursor-pointer">
+                        Batal
+                    </button>
+                    <button type="submit"
+                        class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold cursor-pointer">
+                        Ya, Hapus Resep
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <script>
         // Toggle Sidebar Mobile + ESC key
         const sidebar = document.getElementById('sidebar');
@@ -369,8 +416,53 @@
         openBtn?.addEventListener('click', () => toggleSidebar(true));
         closeBtn?.addEventListener('click', () => toggleSidebar(false));
         overlay?.addEventListener('click', () => toggleSidebar(false));
+
+        // Modal Konfirmasi Hapus Resep
+        const deleteModal = document.getElementById('deleteRecipeModal');
+        const deleteForm = document.getElementById('deleteRecipeForm');
+        const deleteTitleEl = document.getElementById('deleteModalRecipeTitle');
+        const deleteReasonInput = document.getElementById('deleteReasonInput');
+        const cancelDeleteBtn = document.getElementById('cancelDeleteModal');
+
+        function closeDeleteModal() {
+            if (!deleteModal) return;
+            deleteModal.classList.add('hidden');
+            deleteModal.classList.remove('flex');
+        }
+
+        document.querySelectorAll('.open-delete-modal').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                if (!deleteForm || !deleteModal) return;
+                deleteForm.action = btn.dataset.deleteUrl;
+                if (deleteTitleEl) {
+                    deleteTitleEl.textContent = `"${btn.dataset.recipeTitle}"`;
+                }
+                if (deleteReasonInput) {
+                    deleteReasonInput.value = '';
+                }
+                deleteModal.classList.remove('hidden');
+                deleteModal.classList.add('flex');
+            });
+        });
+
+        document.querySelectorAll('.quick-reason-btn').forEach((chipBtn) => {
+            chipBtn.addEventListener('click', () => {
+                if (!deleteReasonInput) return;
+                deleteReasonInput.value = chipBtn.dataset.reason || '';
+                deleteReasonInput.focus();
+            });
+        });
+
+        cancelDeleteBtn?.addEventListener('click', closeDeleteModal);
+        deleteModal?.addEventListener('click', (e) => {
+            if (e.target === deleteModal) closeDeleteModal();
+        });
+
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') toggleSidebar(false);
+            if (e.key === 'Escape') {
+                toggleSidebar(false);
+                closeDeleteModal();
+            }
         });
 
         // Filter status resep di tabel

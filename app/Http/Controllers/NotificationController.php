@@ -52,43 +52,30 @@ class NotificationController extends Controller
 
     public function markAsRead($notification)
     {
-        if (Schema::hasTable('user_notifications')) {
-            $query = DB::table('user_notifications')->where('id', $notification);
-
-            if (Auth::check()) {
-                $user = Auth::user();
-                $isAdmin = ($user->role ?? null) === 'admin' || ($user->is_admin ?? false);
-                if (! $isAdmin) {
-                    $query->where('user_id', Auth::id());
-                }
-            }
-
-            $query->update([
-                'read_at' => now(),
-                'updated_at' => now(),
-            ]);
+        if (Schema::hasTable('user_notifications') && Auth::check()) {
+            DB::table('user_notifications')
+                ->where('id', $notification)
+                ->where('user_id', Auth::id())
+                ->update([
+                    'read_at' => now(),
+                    'updated_at' => now(),
+                ]);
         }
 
         return back()->with('success', 'Notifikasi ditandai sudah dibaca.');
     }
 
-    public function markAllAsRead()
+    
+   public function markAllAsRead()
     {
-        if (Schema::hasTable('user_notifications')) {
-            $query = DB::table('user_notifications')->whereNull('read_at');
-
-            if (Auth::check()) {
-                $user = Auth::user();
-                $isAdmin = ($user->role ?? null) === 'admin' || ($user->is_admin ?? false);
-                if (! $isAdmin) {
-                    $query->where('user_id', Auth::id());
-                }
-            }
-
-            $query->update([
-                'read_at' => now(),
-                'updated_at' => now(),
-            ]);
+        if (Schema::hasTable('user_notifications') && Auth::check()) {
+            DB::table('user_notifications')
+                ->where('user_id', Auth::id())
+                ->whereNull('read_at')
+                ->update([
+                    'read_at' => now(),
+                    'updated_at' => now(),
+                ]);
         }
 
         return back()->with('success', 'Semua notifikasi ditandai sudah dibaca.');
