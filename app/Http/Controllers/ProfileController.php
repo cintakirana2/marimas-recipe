@@ -15,6 +15,7 @@ class ProfileController extends Controller
     // HALAMAN PROFIL
     public function edit()
     {
+        /** @var User $user */
         $user = Auth::user();
 
         return view('profile.edit', compact('user'));
@@ -24,6 +25,7 @@ class ProfileController extends Controller
     // UPDATE INFORMASI DAN FOTO PROFIL
     public function update(Request $request)
     {
+        /** @var User $user */
         $user = Auth::user();
 
         $request->validate([
@@ -52,15 +54,14 @@ class ProfileController extends Controller
         $user->name = $request->name;
         $user->email = $request->email;
 
-
         // Jika pengguna mengunggah foto baru
         if ($request->hasFile('avatar')) {
 
-            // Hapus foto lama jika tersimpan di storage
+            // Hapus foto lama
             if ($user->avatar && Storage::disk('public')->exists($user->avatar)) {
                 Storage::disk('public')->delete($user->avatar);
             }
-    
+
             // Simpan foto baru
             $avatar = $request->file('avatar')
                 ->store('avatars', 'public');
@@ -68,6 +69,7 @@ class ProfileController extends Controller
             $user->avatar = $avatar;
         }
 
+        // Simpan perubahan profil
         $user->save();
 
         return redirect()
@@ -75,7 +77,7 @@ class ProfileController extends Controller
             ->with('status', 'Profil berhasil diperbarui!');
     }
 
-  
+
     // UPDATE PASSWORD
     public function updatePassword(Request $request)
     {
@@ -102,6 +104,7 @@ class ProfileController extends Controller
                 'Konfirmasi password tidak cocok.',
         ]);
 
+        /** @var User $user */
         $user = Auth::user();
 
         // Simpan password baru
@@ -118,6 +121,7 @@ class ProfileController extends Controller
     // HALAMAN POSTINGAN SAYA
     public function myRecipes()
     {
+        /** @var User $user */
         $user = Auth::user();
 
         // Mengambil resep milik pengguna yang sedang login

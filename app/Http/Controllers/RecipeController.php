@@ -314,7 +314,7 @@ class RecipeController extends Controller
         }
 
         return redirect()
-            ->route('profile.edit')
+            ->route('profile.posts')
             ->with('recipe_status', $message);
     }
 
