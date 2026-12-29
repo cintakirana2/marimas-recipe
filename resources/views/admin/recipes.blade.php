@@ -16,11 +16,9 @@
 
 <body class="bg-[#FFFDF9] text-slate-900 min-h-screen antialiased selection:bg-orange-200 selection:text-orange-900">
 
-    <!-- Overlay Sidebar Mobile -->
     <div id="sidebarOverlay"
         class="fixed inset-0 bg-slate-900/45 backdrop-blur-[1px] z-40 hidden lg:hidden transition-opacity duration-200"></div>
 
-    <!-- Sidebar -->
     <aside id="sidebar"
         class="fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-orange-100 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out shadow-xl lg:shadow-none">
         <div class="h-16 px-5 border-b border-orange-100 flex items-center justify-between">
@@ -103,8 +101,9 @@
             </a>
         </nav>
 
+        @if (Route::has('logout'))
         <div class="p-3 border-t border-orange-100 space-y-1">
-            <form action="{{ route('logout') }}" method="POST">
+            <form action="{{ route('logout') }}" method="POST" class="logout-form">
                 @csrf
                 <button type="submit"
                     class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-red-600 hover:bg-red-50 hover:text-red-700 transition cursor-pointer">
@@ -128,11 +127,10 @@
                 <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">Web</span>
             </a>
         </div>
+        @endif
     </aside>
 
-    <!-- Konten Utama -->
     <div class="lg:pl-64 flex flex-col min-h-screen">
-        <!-- Topbar Mobile -->
         <header class="sticky top-0 z-30 h-14 bg-white/95 backdrop-blur border-b border-orange-100 px-4 flex items-center justify-between lg:hidden">
             <div class="flex items-center gap-2.5">
                 <button id="openSidebar" type="button"
@@ -156,7 +154,6 @@
         </header>
 
         <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl w-full mx-auto">
-            <!-- Header Halaman -->
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
                 <div>
                     <div class="inline-flex items-center gap-2 text-xs font-bold text-orange-700 bg-orange-50 border border-orange-200/70 px-2.5 py-1 rounded-full mb-1.5">
@@ -189,7 +186,6 @@
                 </div>
             @endif
 
-            <!-- Pencarian -->
             <form method="GET" action="{{ route('admin.recipes.index') }}"
                 class="bg-white border border-orange-100 rounded-2xl p-3.5 sm:p-4 mb-6 shadow-2xs flex flex-col sm:flex-row gap-2.5 sm:gap-3">
                 <input
@@ -212,7 +208,6 @@
                 </div>
             </form>
 
-            <!-- Tabel Daftar Resep -->
             <section class="bg-white border border-orange-100 rounded-2xl overflow-hidden shadow-2xs">
                 <div class="px-4 sm:px-6 py-4 border-b border-orange-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <div>
@@ -225,7 +220,6 @@
                         <p class="text-xs text-slate-400 mt-0.5">Filter cepat berdasarkan status publikasi</p>
                     </div>
 
-                    <!-- Filter Status Interaktif -->
                     <div class="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-bold self-start sm:self-auto" role="group" aria-label="Filter status resep">
                         <button type="button" data-filter="all"
                             class="filter-btn px-2.5 py-1 rounded-lg bg-white text-slate-900 shadow-2xs transition cursor-pointer">
@@ -350,7 +344,6 @@
         </main>
     </div>
 
-    <!-- Modal Konfirmasi Hapus Resep -->
     <div id="deleteRecipeModal"
         class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-[1px] p-4">
         <div class="bg-white border border-orange-100 rounded-2xl max-w-md w-full p-5 shadow-xl">
@@ -495,6 +488,7 @@
             });
         });
     </script>
+    @include('partials.logout-modal')
 </body>
 
 </html>

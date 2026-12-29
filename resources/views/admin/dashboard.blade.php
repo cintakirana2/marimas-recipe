@@ -101,8 +101,9 @@
             </a>
         </nav>
 
+        @if (Route::has('logout'))
         <div class="p-3 border-t border-orange-100 space-y-1">
-            <form action="{{ route('logout') }}" method="POST">
+            <form action="{{ route('logout') }}" method="POST" class="logout-form">
                 @csrf
                 <button type="submit"
                     class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-red-600 hover:bg-red-50 hover:text-red-700 transition cursor-pointer">
@@ -126,7 +127,7 @@
                 <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">Web</span>
             </a>
         </div>
-        
+        @endif
     </aside>
 
     <div class="lg:pl-64 flex flex-col min-h-screen">
@@ -342,6 +343,7 @@
             });
         });
     </script>
+    @include('partials.logout-modal')
 </body>
 
 </html>

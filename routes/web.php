@@ -1,4 +1,3 @@
-
 <?php
 
 use App\Http\Controllers\AdminController;
@@ -8,6 +7,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RecipeController;
 use App\Http\Controllers\RecipeInteractionController;
 use App\Http\Controllers\SavedRecipeController;
+use App\Http\Controllers\Admin\QuizController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
@@ -35,6 +35,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::delete('/recipes/{recipe}', [AdminController::class, 'destroyRecipe'])->name('recipes.destroy');
 
     Route::get('/kuis', [AdminController::class, 'kuis'])->name('kuis');
+    Route::get('/kuis', [QuizController::class, 'index'])->name('kuis');
 });
 
 Route::get('/', [RecipeController::class, 'index'])->name('recipes.index');
@@ -47,7 +48,6 @@ Route::get('/recipes/catalog', [RecipeController::class, 'catalog'])->name('reci
 
 Route::middleware('auth')->group(function () {
 
-    // RESEP
     Route::get('/recipes/create', [RecipeController::class, 'create'])->name('recipes.create');
     Route::post('/recipes', [RecipeController::class, 'store'])->name('recipes.store');
 
@@ -56,8 +56,6 @@ Route::middleware('auth')->group(function () {
     Route::match(['put', 'patch'], '/recipes/{recipe}', [RecipeController::class, 'update'])
         ->name('recipes.update');
 
-
-    // PROFIL
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
 
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
@@ -65,21 +63,15 @@ Route::middleware('auth')->group(function () {
     Route::put('/profile/password', [ProfileController::class, 'updatePassword'])
         ->name('profile.password');
 
-
-    // POSTINGAN SAYA
     Route::get('/postingan-saya', [ProfileController::class, 'myRecipes'])
         ->name('profile.posts');
 
-
-    // RESEP TERSIMPAN
     Route::get('/saved-recipes', [SavedRecipeController::class, 'index'])
         ->name('recipes.saved');
 
     Route::post('/recipes/{recipe}/save', [SavedRecipeController::class, 'toggle'])
         ->name('recipes.save');
 
-
-    // LIKE DAN KOMENTAR
     Route::post('/recipes/{recipe}/like', [RecipeInteractionController::class, 'toggleLike'])
         ->name('recipes.like');
 
@@ -89,8 +81,6 @@ Route::middleware('auth')->group(function () {
     Route::delete('/comments/{comment}', [RecipeInteractionController::class, 'destroyComment'])
         ->name('recipes.comments.destroy');
 
-
-    // NOTIFIKASI
     Route::get('/notifications', [NotificationController::class, 'index'])
         ->name('notifications.index');
 
@@ -99,11 +89,10 @@ Route::middleware('auth')->group(function () {
 
     Route::patch('/notifications/read-all', [NotificationController::class, 'markAllAsRead'])
         ->name('notifications.readAll');
-
 });
 
-// DETAIL RESEP
 Route::get('/recipes/{recipe:slug}', [RecipeController::class, 'show'])
     ->name('recipes.show');
 
 Route::view('/kuis', 'kuis')->name('kuis');
+Route::post('/kuis/attempts', [QuizController::class, 'storeAttempt'])->name('kuis.attempts.store');
