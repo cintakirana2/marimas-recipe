@@ -390,8 +390,10 @@
         </section>
     </main>
 
-    <footer class="bg-white border-t border-slate-200/70 py-8 text-center text-sm text-slate-500 mt-12">
-        <p>© {{ date('Y') }} <span class="font-semibold text-slate-700">Marimas Recipe</span>. Dibuat dengan penuh kesegaran.</p>
+    <footer class="bg-white border-t border-slate-200/70 py-4 sm:py-6 px-4 text-center text-xs text-slate-500">
+        <p class="leading-relaxed">
+            © {{ date('Y') }} <span class="font-semibold text-slate-700">Marimas Recipe</span>. Dibuat dengan penuh kesegaran.
+        </p>
     </footer>
 
     <script>

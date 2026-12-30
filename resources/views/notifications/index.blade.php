@@ -16,11 +16,9 @@
 
 <body class="bg-[#FFFDF9] text-slate-900 min-h-screen antialiased selection:bg-orange-200 selection:text-orange-900">
 
-    <!-- Overlay Sidebar Mobile -->
     <div id="sidebarOverlay"
         class="fixed inset-0 bg-slate-900/45 backdrop-blur-[1px] z-40 hidden lg:hidden transition-opacity duration-200"></div>
 
-    <!-- Sidebar -->
     <aside id="sidebar"
         class="fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-orange-100 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out shadow-xl lg:shadow-none">
         <div class="h-16 px-5 border-b border-orange-100 flex items-center justify-between">

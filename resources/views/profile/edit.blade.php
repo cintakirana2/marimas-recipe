@@ -61,7 +61,7 @@
     </style>
 </head>
 
-<body class="bg-[#FAF8F5] text-slate-800 antialiased min-h-screen flex flex-col overflow-x-hidden">
+<body class="bg-[#FFFDF9] text-slate-800 antialiased selection:bg-orange-200 selection:text-orange-900 overflow-x-hidden">
 
     @php
     $avatarPath = $user->avatar ?? $user->photo ?? null;
@@ -80,15 +80,13 @@
     @endphp
 
 
-    <nav class="sticky top-0 z-50 bg-white/90 backdrop-blur-lg border-b border-orange-100/90">
-
-        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-
-            <a href="{{ route('recipes.index') }}" class="page-nav-link flex items-center gap-2.5 group shrink-0">
-                <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-500 via-amber-500 to-yellow-400 flex items-center justify-center text-white font-extrabold text-base shadow-sm shadow-orange-500/20 group-hover:scale-105 transition">
+    <nav class="sticky top-0 z-50 bg-white/85 backdrop-blur-lg border-b border-orange-100/90">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <a href="{{ route('recipes.index') }}" class="flex items-center gap-2.5 group">
+                <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-500 via-amber-500 to-yellow-400 flex items-center justify-center text-white font-extrabold text-lg shadow-md shadow-orange-500/20 group-hover:scale-105 transition">
                     M
                 </span>
-                <span class="text-lg font-extrabold tracking-tight text-slate-900">
+                <span class="text-xl font-extrabold tracking-tight text-slate-900">
                     Marimas <span class="text-orange-600">Recipe</span>
                 </span>
             </a>
@@ -101,9 +99,9 @@
 
     </nav>
 
-    <main class="flex-1 py-6 sm:py-10 px-4">
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-6">
 
-        <div class="max-w-2xl mx-auto space-y-5 sm:space-y-6">
+        <div class="w-full space-y-5 sm:space-y-6">
             <section class="card-enter delay-1 bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-7 shadow-sm hover:shadow-md hover:shadow-orange-900/5 transition-shadow duration-300">
                 <div class="flex items-center justify-between gap-2 mb-5">
                     <h2 class="text-base sm:text-lg font-extrabold text-slate-900">
@@ -115,9 +113,7 @@
                     </span>
                 </div>
 
-
                 @if (session('status'))
-
                 <div class="alert-box mb-4 flex items-center justify-between gap-3 rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-xs sm:text-sm font-semibold text-emerald-800">
                     <span class="min-w-0"> {{ session('status') }} </span>
 
@@ -127,9 +123,7 @@
                 </div>
                 @endif
 
-
                 @if ($errors->any())
-
                 <div class="mb-4 rounded-2xl bg-red-50 border border-red-200 px-4 py-3 text-xs sm:text-sm text-red-700">
                     <ul class="list-disc list-inside space-y-1">
                         @foreach ($errors->all() as $error)
@@ -139,12 +133,9 @@
                 </div>
                 @endif
 
-
                 <form action="{{ route('profile.update') }}" method="POST" enctype="multipart/form-data" class="space-y-4 submit-loading-form">
                     @csrf
                     @method('PATCH')
-
-
                     <div class="flex flex-col sm:flex-row sm:items-center gap-4 p-4 rounded-2xl bg-[#FAF8F5] border border-slate-200/70">
                         <label for="avatar" class="group relative w-20 h-20 rounded-2xl overflow-hidden cursor-pointer shrink-0 mx-auto sm:mx-0 ring-2 ring-orange-200/80 hover:ring-orange-400 transition-all duration-200">
 
@@ -159,7 +150,6 @@
                             </span>
 
                             @else
-
                             <img id="avatar-preview" src=""
                                 alt="Pratinjau foto profil"
                                 class="hidden w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
@@ -168,13 +158,11 @@
                                 class="w-full h-full bg-gradient-to-br from-orange-500 to-amber-500 text-white text-2xl font-extrabold flex items-center justify-center">
                                 {{ $initial }}
                             </span>
-
                             @endif
 
                             <span class="absolute inset-0 bg-slate-900/45 opacity-0 group-hover:opacity-100 flex items-center justify-center text-white text-xs font-bold transition-opacity duration-200">
                                 Ubah
                             </span>
-
                         </label>
 
                         <x-image-upload
@@ -183,7 +171,6 @@
                             label="Foto Profil"
                             buttonText="Pilih Foto Baru"
                             previewClass="w-28 h-28 object-cover" />
-
                     </div>
 
                     <div>
@@ -226,13 +213,11 @@
             </section>
 
             <section class="card-enter delay-2 bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-7 shadow-sm hover:shadow-md hover:shadow-orange-900/5 transition-shadow duration-300">
-
                 <h2 class="text-base sm:text-lg font-extrabold text-slate-900 mb-4">
                     Ubah Password
                 </h2>
 
                 @if (session('password_status'))
-
                 <div class="alert-box mb-4 flex items-center justify-between gap-3 rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-xs sm:text-sm font-semibold text-emerald-800">
                     <span class="min-w-0">
                         {{ session('password_status') }}
@@ -438,9 +423,7 @@
             </a>
 
             @auth
-
             @if (Route::has('recipes.saved'))
-
             <a href="{{ route('recipes.saved') }}"
                 class="page-nav-link card-enter delay-3 group bg-white rounded-3xl border border-slate-200/80 hover:border-orange-200 p-5 sm:p-6 shadow-sm hover:shadow-md hover:shadow-orange-900/5 flex items-center justify-between gap-4 transition-all duration-200">
 
@@ -474,7 +457,6 @@
                         d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
                 </svg>
             </a>
-
             @endif
             @endauth
 
@@ -503,6 +485,12 @@
             @include('partials.logout-modal')
         </div>
     </main>
+
+    <footer class="bg-white border-t border-slate-200/70 py-4 sm:py-6 px-4 text-center text-xs text-slate-500">
+        <p class="leading-relaxed">
+            © {{ date('Y') }} <span class="font-semibold text-slate-700">Marimas Recipe</span>. Dibuat dengan penuh kesegaran.
+        </p>
+    </footer>
 
     <script>
         // Transisi halaman

@@ -30,8 +30,6 @@
 </head>
 
 <body class="bg-[#FFFDF9] text-slate-800 antialiased selection:bg-orange-200 selection:text-orange-900 overflow-x-hidden">
-
-    {{-- NAVBAR (DISAMAKAN DENGAN INDEX) --}}
     <nav class="sticky top-0 z-50 bg-white/85 backdrop-blur-lg border-b border-orange-100/90">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
 
@@ -45,16 +43,13 @@
             </a>
 
             <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
-                <a href="{{ route('recipes.index') }}"
-                    class="page-nav-link hidden md:inline-flex items-center text-sm font-semibold text-slate-600 hover:text-orange-600 px-3 py-1.5 rounded-lg transition">
-                    Beranda
-                </a>
-
                 <a href="{{ route('kuis') }}"
                     class="page-nav-link hidden sm:inline-flex items-center gap-1.5 text-sm font-semibold text-orange-700 bg-orange-50 hover:bg-orange-100 border border-orange-200/70 px-3.5 py-1.5 rounded-full transition">
                     <span>🍹</span>
                     <span>Kuis Rasa</span>
                 </a>
+
+                @include('partials.user-nav-links', ['showCatalog' => false])
 
                 @auth
                 @php
@@ -64,10 +59,9 @@
                 ? (str_starts_with($avatarPath, 'http') ? $avatarPath : asset('storage/' . ltrim($avatarPath, '/')))
                 : null;
                 $initial = mb_strtoupper(mb_substr($navUser->name ?? 'U', 0, 1));
-                $unreadNotif = $navUser->unreadNotificationsCount();
                 @endphp
 
-                @if(auth()->check() && auth()->user()->role === 'admin')
+                @if($navUser->role === 'admin')
                 <a href="{{ route('admin.dashboard') }}"
                     class="hidden sm:inline-flex items-center text-sm font-bold text-orange-700 bg-orange-50 hover:bg-orange-100 border border-orange-200/80 px-3.5 py-1.5 rounded-full transition">
                     Admin
@@ -86,22 +80,6 @@
                     @endif
                     <span class="max-w-[110px] truncate">{{ $navUser->name }}</span>
                 </a>
-
-                {{-- Lonceng notifikasi ditaruh di sini (masih di dalam @auth) --}}
-                @if(auth()->check() && auth()->user()->role === 'user')
-                <a href="{{ route('notifications.index') }}"
-                    aria-label="Notifikasi"
-                    class="page-nav-link relative inline-flex items-center justify-center w-9 h-9 rounded-full bg-slate-100 hover:bg-orange-50 text-slate-700 hover:text-orange-600 transition shrink-0">
-                    <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
-                    </svg>
-                    @if (($unreadNotif ?? 0) > 0)
-                    <span class="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-orange-600 text-white text-[10px] font-extrabold flex items-center justify-center ring-2 ring-white">
-                        {{ $unreadNotif > 9 ? '9+' : $unreadNotif }}
-                    </span>
-                    @endif
-                </a>
-                @endif
                 @else
                 @if (Route::has('register'))
                 <a href="{{ route('register') }}"
@@ -115,9 +93,7 @@
                 </a>
                 @endif
                 @endauth
-                </a>
             </div>
-
         </div>
     </nav>
 
@@ -130,7 +106,6 @@
         {{ json_encode((string) request('search', '')) }}
     )">
 
-        {{-- HEADER KATALOG & 2 MODE PENCARIAN --}}
         <header class="relative overflow-hidden bg-gradient-to-b from-orange-100/75 via-amber-50/45 to-transparent pt-8 sm:pt-10 pb-8 sm:pb-10">
             <div class="pointer-events-none absolute -top-24 -right-24 w-80 h-80 rounded-full bg-orange-300/20 blur-3xl"></div>
             <div class="pointer-events-none absolute top-20 -left-24 w-72 h-72 rounded-full bg-amber-300/25 blur-3xl"></div>

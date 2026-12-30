@@ -156,10 +156,6 @@
         <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-4xl w-full mx-auto">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
                 <div>
-                    <div class="inline-flex items-center gap-2 text-xs font-bold text-orange-700 bg-orange-50 border border-orange-200/70 px-2.5 py-1 rounded-full mb-1.5">
-                        <span class="w-1.5 h-1.5 rounded-full bg-orange-500"></span>
-                        Mode Admin Aktif
-                    </div>
                     <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900">Tambah Resep Baru</h1>
                     <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Buat kreasi minuman atau dessert Marimas lengkap dengan bahan dan langkah.</p>
                 </div>

@@ -37,19 +37,33 @@
 
 <body class="bg-[#FFFDF9] text-slate-800 antialiased selection:bg-orange-200 selection:text-orange-900 min-h-screen flex flex-col">
 
-    <nav class="sticky top-0 z-50 bg-white/90 backdrop-blur-lg border-b border-orange-100/90">
-        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-            <a href="{{ route('recipes.index') }}" class="page-nav-link flex items-center gap-2.5 group shrink-0">
-                <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-500 via-amber-500 to-yellow-400 flex items-center justify-center text-white font-extrabold text-base shadow-sm shadow-orange-500/20 group-hover:scale-105 transition">
+    <nav class="sticky top-0 z-50 bg-white/85 backdrop-blur-lg border-b border-orange-100/90">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
+
+            <a href="{{ route('recipes.index') }}" class="page-nav-link flex items-center gap-2 sm:gap-2.5 group shrink-0">
+                <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-500 via-amber-500 to-yellow-400 flex items-center justify-center text-white font-extrabold text-lg shadow-md shadow-orange-500/20 group-hover:scale-105 transition">
                     M
                 </span>
-                <span class="text-lg font-extrabold tracking-tight text-slate-900">
+                <span class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900">
                     Marimas <span class="text-orange-600">Recipe</span>
                 </span>
             </a>
 
             <div class="flex items-center gap-2 sm:gap-3">
                 @include('partials.user-nav-links')
+            </div>
+
+            <div class="flex items-center gap-4">
+                <a href="{{ route('profile.edit') }}"
+                    class="page-nav-link inline-flex items-center gap-1.5 text-sm font-bold text-slate-700 hover:text-orange-600 transition-colors shrink-0">
+
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M15.75 19.5L8.25 12l7.5-7.5" />
+                    </svg>
+
+                    <span>Profile</span>
+                </a>
             </div>
         </div>
     </nav>
@@ -113,7 +127,7 @@
                 </div>
             </div>
 
-<div id="notificationsList" class="divide-y divide-orange-100/70">
+            <div id="notificationsList" class="divide-y divide-orange-100/70">
                 @forelse($notifications as $item)
                 @php
                 $id = is_array($item) ? ($item['id'] ?? null) : ($item->id ?? null);
@@ -215,8 +229,10 @@
         </section>
     </main>
 
-    <footer class="bg-white border-t border-orange-100/80 py-6 text-center text-xs sm:text-sm text-slate-500 mt-10">
-        <p>© {{ date('Y') }} <span class="font-semibold text-slate-700">Marimas Recipe</span>. Dibuat dengan penuh kesegaran.</p>
+    <footer class="bg-white border-t border-slate-200/70 py-4 sm:py-6 px-4 text-center text-xs text-slate-500">
+        <p class="leading-relaxed">
+            © {{ date('Y') }} <span class="font-semibold text-slate-700">Marimas Recipe</span>. Dibuat dengan penuh kesegaran.
+        </p>
     </footer>
 
     <script>

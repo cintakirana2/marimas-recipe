@@ -44,7 +44,6 @@
 
     <nav class="sticky top-0 z-50 bg-white/85 backdrop-blur-lg border-b border-orange-100/90">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-
             <a href="{{ route('recipes.index') }}" class="flex items-center gap-2.5 group">
                 <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-500 via-amber-500 to-yellow-400 flex items-center justify-center text-white font-extrabold text-lg shadow-md shadow-orange-500/20 group-hover:scale-105 transition">
                     M
@@ -55,15 +54,11 @@
             </a>
 
             <div class="flex items-center gap-2 sm:gap-3">
-
                 <a href="#profil-marimas" class="hidden md:inline-flex items-center text-sm font-semibold text-slate-600 hover:text-orange-600 px-3 py-1.5 rounded-lg transition">
                     Tentang Marimas
                 </a>
 
-                <a href="{{ route('kuis') }}" class="hidden sm:inline-flex items-center gap-1.5 text-sm font-semibold text-orange-700 bg-orange-50 hover:bg-orange-100 border border-orange-200/70 px-3.5 py-1.5 rounded-full transition">
-                    <span>🍹</span>
-                    <span>Kuis Rasa</span>
-                </a>
+                @include('partials.user-nav-links')
 
                 @auth
                 @php
@@ -73,10 +68,9 @@
                 ? (str_starts_with($avatarPath, 'http') ? $avatarPath : asset('storage/' . ltrim($avatarPath, '/')))
                 : null;
                 $initial = mb_strtoupper(mb_substr($navUser->name ?? 'U', 0, 1));
-                $unreadNotif = $navUser->unreadNotificationsCount();
                 @endphp
 
-                @if(auth()->check() && auth()->user()->role === 'admin')
+                @if($navUser->role === 'admin')
                 <a href="{{ route('admin.dashboard') }}"
                     class="hidden sm:inline-flex items-center text-sm font-bold text-orange-700 bg-orange-50 hover:bg-orange-100 border border-orange-200/80 px-3.5 py-1.5 rounded-full transition">
                     Admin
@@ -95,21 +89,6 @@
                     @endif
                     <span class="max-w-[110px] truncate">{{ $navUser->name }}</span>
                 </a>
-
-                @if(auth()->check() && auth()->user()->role === 'user')
-                <a href="{{ route('notifications.index') }}"
-                    aria-label="Notifikasi"
-                    class="page-nav-link relative inline-flex items-center justify-center w-9 h-9 rounded-full bg-slate-100 hover:bg-orange-50 text-slate-700 hover:text-orange-600 transition shrink-0">
-                    <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
-                    </svg>
-                    @if (($unreadNotif ?? 0) > 0)
-                    <span class="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-orange-600 text-white text-[10px] font-extrabold flex items-center justify-center ring-2 ring-white">
-                        {{ $unreadNotif > 9 ? '9+' : $unreadNotif }}
-                    </span>
-                    @endif
-                </a>
-                @endif
                 @else
                 @if (Route::has('register'))
                 <a href="{{ route('register') }}"
@@ -123,7 +102,6 @@
                 </a>
                 @endif
                 @endauth
-                </a>
             </div>
         </div>
     </nav>
@@ -340,7 +318,7 @@
         </section>
     </main>
 
-    <footer class="bg-white border-t border-slate-200/70 py-5 sm:py-8 px-4 text-center text-xs sm:text-sm text-slate-500">
+    <footer class="bg-white border-t border-slate-200/70 py-4 sm:py-6 px-4 text-center text-xs text-slate-500">
         <p class="leading-relaxed">
             © {{ date('Y') }} <span class="font-semibold text-slate-700">Marimas Recipe</span>. Dibuat dengan penuh kesegaran.
         </p>

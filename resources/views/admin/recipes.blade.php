@@ -156,10 +156,6 @@
         <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl w-full mx-auto">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
                 <div>
-                    <div class="inline-flex items-center gap-2 text-xs font-bold text-orange-700 bg-orange-50 border border-orange-200/70 px-2.5 py-1 rounded-full mb-1.5">
-                        <span class="w-1.5 h-1.5 rounded-full bg-orange-500"></span>
-                        Mode Admin Aktif
-                    </div>
                     <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900">Kelola Resep</h1>
                     <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Terbitkan, sembunyikan, atau hapus resep minuman dan dessert Marimas.</p>
                 </div>
@@ -180,10 +176,10 @@
             </div>
 
             @if(session('success'))
-                <div class="mb-5 px-4 py-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs sm:text-sm font-bold flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
-                    <span>{{ session('success') }}</span>
-                </div>
+            <div class="mb-5 px-4 py-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs sm:text-sm font-bold flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+                <span>{{ session('success') }}</span>
+            </div>
             @endif
 
             <form method="GET" action="{{ route('admin.recipes.index') }}"
@@ -196,10 +192,10 @@
                     class="flex-1 px-3.5 py-2 rounded-xl border border-orange-200/80 bg-[#FFFDF9] focus:bg-white text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-orange-400 transition">
                 <div class="flex items-center justify-end gap-2">
                     @if(request('search'))
-                        <a href="{{ route('admin.recipes.index') }}"
-                            class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-600 hover:bg-slate-50 transition">
-                            Reset
-                        </a>
+                    <a href="{{ route('admin.recipes.index') }}"
+                        class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-600 hover:bg-slate-50 transition">
+                        Reset
+                    </a>
                     @endif
                     <button type="submit"
                         class="px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs sm:text-sm font-bold transition cursor-pointer">
@@ -236,97 +232,186 @@
                     </div>
                 </div>
 
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse text-sm">
+                {{-- Tampilan HP (tanpa geser kanan-kiri) --}}
+                <div id="recipesMobileList" class="md:hidden divide-y divide-orange-100/70">
+                    @forelse($recipes as $recipe)
+                    @php
+                    $thumbUrl = $recipe->image
+                    ? (str_starts_with($recipe->image, 'http') ? $recipe->image : asset($recipe->image))
+                    : null;
+                    $totalMinutes = ($recipe->prep_time_minutes ?? $recipe->prep_time ?? 10) + ($recipe->cook_time_minutes ?? 5);
+                    @endphp
+                    <div data-status="{{ $recipe->is_published ? 'published' : 'draft' }}"
+                        class="recipe-item p-4 hover:bg-orange-50/40 transition space-y-3">
+                        <div class="flex items-start gap-3">
+                            @if($thumbUrl)
+                            <img src="{{ $thumbUrl }}" alt="{{ $recipe->title }}"
+                                class="w-12 h-12 rounded-xl object-cover border border-orange-100 shrink-0">
+                            @else
+                            <div class="w-12 h-12 rounded-xl bg-orange-50 border border-orange-200/60 flex items-center justify-center text-orange-600 font-extrabold text-sm shrink-0">
+                                🥤
+                            </div>
+                            @endif
+
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-start justify-between gap-2">
+                                    <h3 class="font-bold text-sm text-slate-900 leading-snug break-words">
+                                        {{ $recipe->title }}
+                                    </h3>
+                                    @if($recipe->is_published)
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/80 shrink-0">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                        Terbit
+                                    </span>
+                                    @else
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200/80 shrink-0">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                                        Menunggu
+                                    </span>
+                                    @endif
+                                </div>
+
+                                <p class="text-xs text-slate-400 line-clamp-2 mt-0.5">
+                                    {{ $recipe->description ?? 'Kreasi Segar' }}
+                                </p>
+
+                                <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-semibold text-slate-500 mt-1.5">
+                                    <span>Penulis: <strong class="text-slate-700">{{ $recipe->author->name ?? 'Admin' }}</strong></span>
+                                    <span>&middot;</span>
+                                    <span>{{ $totalMinutes }} mnt &middot; {{ $recipe->servings ?? 2 }} porsi</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-end gap-1.5 pt-2 border-t border-orange-100/60">
+                            @if($recipe->is_published && $recipe->slug)
+                            <a href="{{ route('recipes.show', [$recipe->slug, 'from' => 'admin']) }}"
+                                class="px-3 py-1.5 rounded-xl bg-orange-50/70 hover:bg-orange-100 text-orange-700 border border-orange-200/80 text-xs font-bold transition">
+                                Lihat
+                            </a>
+                            @endif
+
+                            <form action="{{ route('admin.recipes.publish', $recipe->id) }}" method="POST" class="inline">
+                                @csrf
+                                @method('PATCH')
+                                <button type="submit"
+                                    class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200/80 text-xs font-bold transition cursor-pointer">
+                                    {{ $recipe->is_published ? 'Sembunyikan' : 'Terbitkan' }}
+                                </button>
+                            </form>
+
+                            <button type="button"
+                                data-delete-url="{{ route('admin.recipes.destroy', $recipe->id) }}"
+                                data-recipe-title="{{ $recipe->title }}"
+                                class="open-delete-modal px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200/80 text-xs font-bold transition cursor-pointer">
+                                Hapus
+                            </button>
+                        </div>
+                    </div>
+                    @empty
+                    <div class="py-10 px-4 text-center text-slate-500 text-xs sm:text-sm">
+                        Belum ada resep yang cocok atau tersedia. Klik <strong>+ Tambah Resep</strong> untuk menambahkan resep baru.
+                    </div>
+                    @endforelse
+
+                    <div id="emptyMobileFilterRow" class="hidden py-8 px-4 text-center text-slate-500 text-xs sm:text-sm">
+                        Tidak ada resep dengan status tersebut pada halaman ini.
+                    </div>
+                </div>
+
+                {{-- Tampilan Tablet & Desktop --}}
+                {{-- Tampilan Tablet & Desktop --}}
+                <div class="hidden md:block">
+                    <table class="w-full table-fixed text-left border-collapse text-sm">
                         <thead>
                             <tr class="bg-orange-50/60 text-slate-500 text-xs uppercase border-b border-orange-100">
-                                <th class="py-3 px-4 sm:px-6 font-bold whitespace-nowrap">Resep</th>
-                                <th class="py-3 px-4 sm:px-6 font-bold whitespace-nowrap">Penulis</th>
-                                <th class="py-3 px-4 sm:px-6 font-bold whitespace-nowrap hidden md:table-cell">Waktu / Porsi</th>
-                                <th class="py-3 px-4 sm:px-6 font-bold whitespace-nowrap">Status</th>
-                                <th class="py-3 px-4 sm:px-6 font-bold text-right whitespace-nowrap">Aksi</th>
+                                <th class="py-3.5 pl-5 pr-3 font-bold w-[31%]">Resep</th>
+                                <th class="py-3.5 px-3 font-bold w-[15%]">Penulis</th>
+                                <th class="py-3.5 px-3 font-bold w-[15%]">Waktu / Porsi</th>
+                                <th class="py-3.5 px-3 font-bold w-[14%]">Status</th>
+                                <th class="py-3.5 pl-3 pr-5 font-bold text-right w-[25%]">Aksi</th>
                             </tr>
                         </thead>
                         <tbody id="recipesTableBody" class="divide-y divide-orange-100/70">
                             @forelse($recipes as $recipe)
-                                @php
-                                    $thumbUrl = $recipe->image
-                                        ? (str_starts_with($recipe->image, 'http') ? $recipe->image : asset($recipe->image))
-                                        : null;
-                                    $totalMinutes = ($recipe->prep_time_minutes ?? $recipe->prep_time ?? 10) + ($recipe->cook_time_minutes ?? 5);
-                                @endphp
-                                <tr data-status="{{ $recipe->is_published ? 'published' : 'draft' }}"
-                                    class="recipe-row hover:bg-orange-50/40 transition">
-                                    <td class="py-3.5 px-4 sm:px-6">
-                                        <div class="flex items-center gap-3 min-w-[190px] max-w-xs">
-                                            @if($thumbUrl)
-                                                <img src="{{ $thumbUrl }}" alt="{{ $recipe->title }}"
-                                                    class="w-11 h-11 rounded-xl object-cover border border-orange-100 shrink-0">
-                                            @else
-                                                <div class="w-11 h-11 rounded-xl bg-orange-50 border border-orange-200/60 flex items-center justify-center text-orange-600 font-extrabold text-sm shrink-0">
-                                                    🥤
-                                                </div>
-                                            @endif
-                                            <div class="min-w-0">
-                                                <div class="font-bold text-slate-900 truncate">{{ $recipe->title }}</div>
-                                                <div class="text-xs text-slate-400 truncate">{{ $recipe->description ?? 'Kreasi Segar' }}</div>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td class="py-3.5 px-4 sm:px-6 text-slate-600 font-medium whitespace-nowrap">
-                                        {{ $recipe->author->name ?? 'Admin' }}
-                                    </td>
-                                    <td class="py-3.5 px-4 sm:px-6 text-slate-500 text-xs font-semibold whitespace-nowrap hidden md:table-cell">
-                                        {{ $totalMinutes }} mnt &middot; {{ $recipe->servings ?? 2 }} porsi
-                                    </td>
-                                    <td class="py-3.5 px-4 sm:px-6 whitespace-nowrap">
-                                        @if($recipe->is_published)
-                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/80">
-                                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                                                Terbit
-                                            </span>
+                            @php
+                            $thumbUrl = $recipe->image
+                            ? (str_starts_with($recipe->image, 'http') ? $recipe->image : asset($recipe->image))
+                            : null;
+                            $totalMinutes = ($recipe->prep_time_minutes ?? $recipe->prep_time ?? 10) + ($recipe->cook_time_minutes ?? 5);
+                            @endphp
+                            <tr data-status="{{ $recipe->is_published ? 'published' : 'draft' }}"
+                                class="recipe-item hover:bg-orange-50/40 transition">
+                                <td class="py-4 pl-5 pr-3">
+                                    <div class="flex items-center gap-3 min-w-0">
+                                        @if($thumbUrl)
+                                        <img src="{{ $thumbUrl }}" alt="{{ $recipe->title }}"
+                                            class="w-10 h-10 rounded-xl object-cover border border-orange-100 shrink-0">
                                         @else
-                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200/80">
-                                                <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                                                Menunggu Kajian
-                                            </span>
-                                        @endif
-                                    </td>
-                                    <td class="py-3.5 px-4 sm:px-6 text-right whitespace-nowrap">
-                                        <div class="inline-flex items-center gap-1.5">
-                                            @if($recipe->is_published && $recipe->slug)
-                                                <a href="{{ route('recipes.show', [$recipe->slug, 'from' => 'admin']) }}"
-                                                    class="px-3 py-1.5 rounded-xl bg-orange-50/70 hover:bg-orange-100 text-orange-700 border border-orange-200/80 text-xs font-bold transition">
-                                                    Lihat
-                                                </a>
-                                            @endif
-
-                                            <form action="{{ route('admin.recipes.publish', $recipe->id) }}" method="POST" class="inline">
-                                                @csrf
-                                                @method('PATCH')
-                                                <button type="submit"
-                                                    class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200/80 text-xs font-bold transition cursor-pointer">
-                                                    {{ $recipe->is_published ? 'Sembunyikan' : 'Terbitkan' }}
-                                                </button>
-                                            </form>
-
-                                            <button type="button"
-                                                data-delete-url="{{ route('admin.recipes.destroy', $recipe->id) }}"
-                                                data-recipe-title="{{ $recipe->title }}"
-                                                class="open-delete-modal px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200/80 text-xs font-bold transition cursor-pointer">
-                                                Hapus
-                                            </button>
+                                        <div class="w-10 h-10 rounded-xl bg-orange-50 border border-orange-200/60 flex items-center justify-center text-orange-600 font-extrabold text-sm shrink-0">
+                                            🥤
                                         </div>
-                                    </td>
-                                </tr>
+                                        @endif
+                                        <div class="min-w-0 flex-1">
+                                            <div class="font-bold text-slate-900 truncate">{{ $recipe->title }}</div>
+                                            <div class="text-xs text-slate-400 truncate mt-0.5">{{ $recipe->description ?? 'Kreasi Segar' }}</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="py-4 px-3 text-slate-600 font-medium truncate">
+                                    {{ $recipe->author->name ?? 'Admin' }}
+                                </td>
+                                <td class="py-4 px-3 text-slate-500 text-xs font-semibold whitespace-nowrap">
+                                    {{ $totalMinutes }} mnt &middot; {{ $recipe->servings ?? 2 }} porsi
+                                </td>
+                                <td class="py-4 px-3">
+                                    @if($recipe->is_published)
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/80 whitespace-nowrap">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                        Terbit
+                                    </span>
+                                    @else
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200/80 whitespace-nowrap">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                                        Menunggu
+                                    </span>
+                                    @endif
+                                </td>
+                                <td class="py-4 pl-3 pr-5 text-right">
+                                    <div class="inline-flex items-center justify-end gap-1.5 flex-wrap xl:flex-nowrap">
+                                        @if($recipe->is_published && $recipe->slug)
+                                        <a href="{{ route('recipes.show', [$recipe->slug, 'from' => 'admin']) }}"
+                                            class="px-2.5 py-1.5 rounded-xl bg-orange-50/70 hover:bg-orange-100 text-orange-700 border border-orange-200/80 text-xs font-bold transition whitespace-nowrap">
+                                            Lihat
+                                        </a>
+                                        @endif
+
+                                        <form action="{{ route('admin.recipes.publish', $recipe->id) }}" method="POST" class="inline">
+                                            @csrf
+                                            @method('PATCH')
+                                            <button type="submit"
+                                                class="px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200/80 text-xs font-bold transition cursor-pointer whitespace-nowrap">
+                                                {{ $recipe->is_published ? 'Sembunyikan' : 'Terbitkan' }}
+                                            </button>
+                                        </form>
+
+                                        <button type="button"
+                                            data-delete-url="{{ route('admin.recipes.destroy', $recipe->id) }}"
+                                            data-recipe-title="{{ $recipe->title }}"
+                                            class="open-delete-modal px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200/80 text-xs font-bold transition cursor-pointer whitespace-nowrap">
+                                            Hapus
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
                             @empty
-                                <tr id="emptyServerRow">
-                                    <td colspan="5" class="py-10 px-4 text-center text-slate-500 text-sm">
-                                        Belum ada resep yang cocok atau tersedia. Klik <strong>+ Tambah Resep</strong> untuk menambahkan resep baru.
-                                    </td>
-                                </tr>
+                            <tr>
+                                <td colspan="5" class="py-10 px-4 text-center text-slate-500 text-sm">
+                                    Belum ada resep yang cocok atau tersedia. Klik <strong>+ Tambah Resep</strong> untuk menambahkan resep baru.
+                                </td>
+                            </tr>
                             @endforelse
-                            <tr id="emptyFilterRow" class="hidden">
+                            <tr id="emptyDesktopFilterRow" class="hidden">
                                 <td colspan="5" class="py-8 px-4 text-center text-slate-500 text-sm">
                                     Tidak ada resep dengan status tersebut pada halaman ini.
                                 </td>
@@ -336,9 +421,9 @@
                 </div>
 
                 @if(method_exists($recipes, 'links'))
-                    <div class="px-4 sm:px-6 py-3.5 border-t border-orange-100 bg-orange-50/30">
-                        {{ $recipes->withQueryString()->links() }}
-                    </div>
+                <div class="px-4 sm:px-6 py-3.5 border-t border-orange-100 bg-orange-50/30">
+                    {{ $recipes->withQueryString()->links() }}
+                </div>
                 @endif
             </section>
         </main>
@@ -460,8 +545,9 @@
 
         // Filter status resep di tabel
         const filterButtons = document.querySelectorAll('.filter-btn');
-        const recipeRows = document.querySelectorAll('.recipe-row');
-        const emptyFilterRow = document.getElementById('emptyFilterRow');
+        const recipeItems = document.querySelectorAll('.recipe-item');
+        const emptyMobileFilterRow = document.getElementById('emptyMobileFilterRow');
+        const emptyDesktopFilterRow = document.getElementById('emptyDesktopFilterRow');
 
         filterButtons.forEach((btn) => {
             btn.addEventListener('click', () => {
@@ -476,14 +562,15 @@
                 });
 
                 let visibleCount = 0;
-                recipeRows.forEach((row) => {
-                    const match = selected === 'all' || row.dataset.status === selected;
-                    row.classList.toggle('hidden', !match);
+                recipeItems.forEach((item) => {
+                    const match = selected === 'all' || item.dataset.status === selected;
+                    item.classList.toggle('hidden', !match);
                     if (match) visibleCount++;
                 });
 
-                if (emptyFilterRow && recipeRows.length > 0) {
-                    emptyFilterRow.classList.toggle('hidden', visibleCount > 0);
+                if (recipeItems.length > 0) {
+                    emptyMobileFilterRow?.classList.toggle('hidden', visibleCount > 0);
+                    emptyDesktopFilterRow?.classList.toggle('hidden', visibleCount > 0);
                 }
             });
         });

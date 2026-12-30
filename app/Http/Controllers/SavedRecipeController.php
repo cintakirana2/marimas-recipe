@@ -13,14 +13,8 @@ class SavedRecipeController extends Controller
 
         $recipes = Recipe::with('author')
             ->withCount(['likes', 'comments', 'savedByUsers'])
-            ->where(function ($query) use ($user) {
-                // Resep yang diupload oleh pengguna
-                $query->where('user_id', $user->id)
-
-                    // Resep yang disimpan dari katalog
-                    ->orWhereHas('savedByUsers', function ($saved) use ($user) {
-                        $saved->where('users.id', $user->id);
-                    });
+            ->whereHas('savedByUsers', function ($saved) use ($user) {
+                $saved->where('users.id', $user->id);
             })
             ->latest()
             ->paginate(12)

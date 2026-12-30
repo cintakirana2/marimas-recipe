@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id" class="scroll-smooth">
 
@@ -30,67 +29,65 @@
 <body class="bg-[#FFFDF9] text-slate-800 antialiased selection:bg-orange-200 selection:text-orange-900 overflow-x-hidden">
 
     @php
-        $isEdit = isset($recipe) && $recipe->exists;
+    $isEdit = isset($recipe) && $recipe->exists;
 
-        $reviewStatus = $isEdit
-            ? ($recipe->review_status ?? ($recipe->is_published ? 'approved' : 'pending_review'))
-            : null;
+    $reviewStatus = $isEdit
+    ? ($recipe->review_status ?? ($recipe->is_published ? 'approved' : 'pending_review'))
+    : null;
 
-        $isAlreadyPublished = $isEdit && (
-            (bool) $recipe->is_published ||
-            in_array($reviewStatus, ['approved', 'published'], true)
-        );
+    $isAlreadyPublished = $isEdit && (
+    (bool) $recipe->is_published ||
+    in_array($reviewStatus, ['approved', 'published'], true)
+    );
 
-        $existingImagePath = $isEdit && !empty($recipe->image)
-            ? public_path($recipe->image)
-            : null;
+    $existingImagePath = $isEdit && !empty($recipe->image)
+    ? public_path($recipe->image)
+    : null;
 
-        $existingImage = (
-            $existingImagePath && file_exists($existingImagePath)
-        ) ? asset($recipe->image) : '';
+    $existingImage = (
+    $existingImagePath && file_exists($existingImagePath)
+    ) ? asset($recipe->image) : '';
 
-        $removeImageOld = old('remove_image', '0');
+    $removeImageOld = old('remove_image', '0');
 
-        $ingredientsList = old('ingredients');
+    $ingredientsList = old('ingredients');
 
-        if ($ingredientsList === null) {
-            $ingredientsList = (
-                $isEdit &&
-                $recipe->relationLoaded('ingredients') &&
-                $recipe->ingredients->isNotEmpty()
-            )
-                ? $recipe->ingredients->sortBy('sort_order')->pluck('ingredient_name')->all()
-                : [''];
-        }
+    if ($ingredientsList === null) {
+    $ingredientsList = (
+    $isEdit &&
+    $recipe->relationLoaded('ingredients') &&
+    $recipe->ingredients->isNotEmpty()
+    )
+    ? $recipe->ingredients->sortBy('sort_order')->pluck('ingredient_name')->all()
+    : [''];
+    }
 
-        $stepsList = old('steps');
+    $stepsList = old('steps');
 
-        if ($stepsList === null) {
-            $stepsList = (
-                $isEdit &&
-                $recipe->relationLoaded('steps') &&
-                $recipe->steps->isNotEmpty()
-            )
-                ? $recipe->steps->sortBy('step_number')->pluck('instruction')->all()
-                : [''];
-        }
+    if ($stepsList === null) {
+    $stepsList = (
+    $isEdit &&
+    $recipe->relationLoaded('steps') &&
+    $recipe->steps->isNotEmpty()
+    )
+    ? $recipe->steps->sortBy('step_number')->pluck('instruction')->all()
+    : [''];
+    }
 
-        $isImageRequired = !$isEdit ||
-            $existingImage === '' ||
-            $removeImageOld === '1';
+    $isImageRequired = !$isEdit ||
+    $existingImage === '' ||
+    $removeImageOld === '1';
     @endphp
 
-    <nav class="sticky top-0 z-40 bg-white/85 backdrop-blur-lg border-b border-orange-100/90">
-        <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+    <nav class="sticky top-0 z-50 bg-white/85 backdrop-blur-lg border-b border-orange-100/90">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
 
-            <a href="{{ route('recipes.index') }}"
-                class="page-nav-link flex items-center gap-2.5 group shrink-0">
-
+            {{-- Logo --}}
+            <a href="{{ route('recipes.index') }}" class="flex items-center gap-2.5 group">
                 <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-500 via-amber-500 to-yellow-400 flex items-center justify-center text-white font-extrabold text-lg shadow-md shadow-orange-500/20 group-hover:scale-105 transition">
                     M
                 </span>
-
-                <span class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900">
+                <span class="text-xl font-extrabold tracking-tight text-slate-900">
                     Marimas <span class="text-orange-600">Recipe</span>
                 </span>
             </a>
@@ -110,10 +107,9 @@
         </div>
     </nav>
 
-    <main class="max-w-3xl mx-auto py-8 sm:py-10 px-4 sm:px-6">
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-6">
 
         <div class="mb-7">
-
             <div class="flex flex-wrap items-center gap-2 mb-2.5">
 
                 <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-orange-700 bg-orange-100/80 px-3.5 py-1 rounded-full">
@@ -122,32 +118,32 @@
 
                 @if ($isEdit)
 
-                    @if ($reviewStatus === 'pending_re_review')
-                        <span class="inline-flex items-center text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
-                            Menunggu Review Ulang
-                        </span>
+                @if ($reviewStatus === 'pending_re_review')
+                <span class="inline-flex items-center text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
+                    Menunggu Review Ulang
+                </span>
 
-                    @elseif ($reviewStatus === 'pending_review')
-                        <span class="inline-flex items-center text-xs font-bold px-3 py-1 rounded-full bg-sky-100 text-sky-800 border border-sky-200">
-                            Menunggu Review
-                        </span>
+                @elseif ($reviewStatus === 'pending_review')
+                <span class="inline-flex items-center text-xs font-bold px-3 py-1 rounded-full bg-sky-100 text-sky-800 border border-sky-200">
+                    Menunggu Review
+                </span>
 
-                    @elseif ($reviewStatus === 'rejected')
-                        <span class="inline-flex items-center text-xs font-bold px-3 py-1 rounded-full bg-rose-100 text-rose-800 border border-rose-200">
-                            Ditolak
-                        </span>
+                @elseif ($reviewStatus === 'rejected')
+                <span class="inline-flex items-center text-xs font-bold px-3 py-1 rounded-full bg-rose-100 text-rose-800 border border-rose-200">
+                    Ditolak
+                </span>
 
-                    @elseif ($isAlreadyPublished)
-                        <span class="inline-flex items-center text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
-                            Terbit
-                        </span>
-                    @endif
+                @elseif ($isAlreadyPublished)
+                <span class="inline-flex items-center text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
+                    Terbit
+                </span>
+                @endif
 
-                    @if (!empty($recipe->last_edited_at))
-                        <span class="inline-flex items-center text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 text-slate-700">
-                            Diperbarui {{ \Illuminate\Support\Carbon::parse($recipe->last_edited_at)->diffForHumans() }}
-                        </span>
-                    @endif
+                @if (!empty($recipe->last_edited_at))
+                <span class="inline-flex items-center text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 text-slate-700">
+                    Diperbarui {{ \Illuminate\Support\Carbon::parse($recipe->last_edited_at)->diffForHumans() }}
+                </span>
+                @endif
 
                 @endif
             </div>
@@ -158,34 +154,34 @@
 
             <p class="text-sm text-slate-500 mt-1">
                 @if ($isAlreadyPublished)
-                    Resep ini sudah terbit. Menyimpan perubahan akan mengubah statusnya menjadi
-                    <strong>Menunggu Review Ulang</strong> oleh admin.
+                Resep ini sudah terbit. Menyimpan perubahan akan mengubah statusnya menjadi
+                <strong>Menunggu Review Ulang</strong> oleh admin.
                 @else
-                    Tulis bahan dan langkah pembuatan dengan jelas supaya mudah diikuti siapa saja.
+                Tulis bahan dan langkah pembuatan dengan jelas supaya mudah diikuti siapa saja.
                 @endif
             </p>
         </div>
 
         @if (session('error'))
-            <div class="mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 shadow-xs">
-                <p class="font-bold">{{ session('error') }}</p>
-            </div>
+        <div class="mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 shadow-xs">
+            <p class="font-bold">{{ session('error') }}</p>
+        </div>
         @endif
 
         @if ($errors->any())
-            <div class="mb-6 rounded-2xl border border-red-200 bg-red-50/90 p-4 text-sm text-red-700 shadow-xs">
+        <div class="mb-6 rounded-2xl border border-red-200 bg-red-50/90 p-4 text-sm text-red-700 shadow-xs">
 
-                <p class="font-bold mb-1.5">
-                    Ada beberapa data yang perlu diperbaiki:
-                </p>
+            <p class="font-bold mb-1.5">
+                Ada beberapa data yang perlu diperbaiki:
+            </p>
 
-                <ul class="list-disc list-inside space-y-1 text-xs sm:text-sm">
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
+            <ul class="list-disc list-inside space-y-1 text-xs sm:text-sm">
+                @foreach ($errors->all() as $error)
+                <li>{{ $error }}</li>
+                @endforeach
+            </ul>
 
-            </div>
+        </div>
         @endif
 
         <form id="recipe-form"
@@ -199,7 +195,7 @@
             @csrf
 
             @if ($isEdit)
-                @method('PUT')
+            @method('PUT')
             @endif
 
             <input type="hidden"
@@ -304,23 +300,23 @@
                 <div id="ingredients-container" class="space-y-2.5">
 
                     @foreach ($ingredientsList as $ingredient)
-                        <div class="flex gap-2 dynamic-item">
+                    <div class="flex gap-2 dynamic-item">
 
-                            <input type="text"
-                                name="ingredients[]"
-                                value="{{ $ingredient }}"
-                                required
-                                maxlength="255"
-                                placeholder="Contoh: 1 sachet Marimas rasa Mangga"
-                                class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 focus:outline-none transition">
+                        <input type="text"
+                            name="ingredients[]"
+                            value="{{ $ingredient }}"
+                            required
+                            maxlength="255"
+                            placeholder="Contoh: 1 sachet Marimas rasa Mangga"
+                            class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 focus:outline-none transition">
 
-                            <button type="button"
-                                data-remove-item
-                                class="rounded-xl border border-slate-200 px-3.5 text-xs font-semibold text-slate-500 hover:bg-red-50 hover:text-red-600 hover:border-red-200 transition cursor-pointer">
-                                Hapus
-                            </button>
+                        <button type="button"
+                            data-remove-item
+                            class="rounded-xl border border-slate-200 px-3.5 text-xs font-semibold text-slate-500 hover:bg-red-50 hover:text-red-600 hover:border-red-200 transition cursor-pointer">
+                            Hapus
+                        </button>
 
-                        </div>
+                    </div>
                     @endforeach
 
                 </div>
@@ -343,26 +339,26 @@
                 <div id="steps-container" class="space-y-2.5">
 
                     @foreach ($stepsList as $index => $step)
-                        <div class="flex items-start gap-2.5 dynamic-item">
+                    <div class="flex items-start gap-2.5 dynamic-item">
 
-                            <span class="step-number mt-2.5 w-6 h-6 rounded-full bg-orange-100 text-orange-700 text-xs font-extrabold flex items-center justify-center shrink-0">
-                                {{ $index + 1 }}
-                            </span>
+                        <span class="step-number mt-2.5 w-6 h-6 rounded-full bg-orange-100 text-orange-700 text-xs font-extrabold flex items-center justify-center shrink-0">
+                            {{ $index + 1 }}
+                        </span>
 
-                            <textarea name="steps[]"
-                                rows="2"
-                                required
-                                maxlength="1000"
-                                placeholder="Tuliskan langkah pembuatan..."
-                                class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-800 placeholder-slate-400 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 focus:outline-none transition">{{ $step }}</textarea>
+                        <textarea name="steps[]"
+                            rows="2"
+                            required
+                            maxlength="1000"
+                            placeholder="Tuliskan langkah pembuatan..."
+                            class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-800 placeholder-slate-400 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 focus:outline-none transition">{{ $step }}</textarea>
 
-                            <button type="button"
-                                data-remove-item
-                                class="rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-semibold text-slate-500 hover:bg-red-50 hover:text-red-600 hover:border-red-200 transition cursor-pointer">
-                                Hapus
-                            </button>
+                        <button type="button"
+                            data-remove-item
+                            class="rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-semibold text-slate-500 hover:bg-red-50 hover:text-red-600 hover:border-red-200 transition cursor-pointer">
+                            Hapus
+                        </button>
 
-                        </div>
+                    </div>
                     @endforeach
 
                 </div>
@@ -386,57 +382,60 @@
     </main>
 
     @if (session('pending_review'))
+    <div id="review-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="review-modal-title"
+        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/55 backdrop-blur-xs opacity-0 transition-opacity duration-200 ease-out">
 
-        <div id="review-modal"
-            class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-xs">
+        <div id="review-modal-card"
+            style="transition-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);"
+            class="w-full max-w-md bg-white rounded-3xl border border-orange-100 shadow-2xl shadow-orange-950/15 p-6 sm:p-7 text-center space-y-4 opacity-0 scale-90 translate-y-4 transition-all duration-300">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-50 to-orange-100 text-orange-600 border border-orange-200/70 flex items-center justify-center mx-auto shadow-xs">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+            </div>
 
-            <div id="review-modal-card"
-                class="w-full max-w-md bg-white rounded-3xl border border-orange-100 shadow-xl p-6 sm:p-7 text-center space-y-4">
+            <div class="space-y-1.5">
+                <h2 id="review-modal-title" class="text-lg sm:text-xl font-extrabold text-slate-900">
+                    Sedang Dikaji Admin
+                </h2>
 
-                <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mx-auto">
+                <p class="text-sm text-slate-600 leading-relaxed">
+                    {{ session('pending_review') }}
+                </p>
+            </div>
 
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round"
-                            d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
+            <div class="pt-2 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-center gap-2.5">
+                <a href="{{ route('recipes.catalog') }}"
+                    class="page-nav-link flex-1 whitespace-nowrap inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-sm font-bold border border-slate-200 bg-white text-slate-700 hover:bg-orange-50/60 hover:border-orange-200 hover:text-orange-700 hover:-translate-y-0.5 active:scale-[0.97] transition-all duration-150">
+                    Ke Katalog
+                </a>
 
-                </div>
-
-                <div class="space-y-1.5">
-                    <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">
-                        Sedang Dikaji Admin
-                    </h2>
-
-                    <p class="text-sm text-slate-600 leading-relaxed">
-                        {{ session('pending_review') }}
-                    </p>
-                </div>
-
-                <div class="pt-2 flex flex-col-reverse sm:flex-row items-center justify-center gap-2.5">
-
-                    <a href="{{ route('recipes.catalog') }}"
-                        class="page-nav-link w-full sm:w-auto inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-sm font-bold border border-slate-200 text-slate-700 hover:bg-slate-50 transition">
-                        Ke Katalog
-                    </a>
-
-                    <button type="button"
-                        id="close-review-modal"
-                        class="w-full sm:w-auto inline-flex items-center justify-center px-5 py-2.5 rounded-xl text-sm font-bold bg-gradient-to-r from-orange-600 to-amber-500 hover:from-orange-700 hover:to-amber-600 text-white shadow-sm active:scale-[0.98] transition-all cursor-pointer">
-                        Mengerti
-                    </button>
-
-                </div>
+                <button type="button"
+                    id="close-review-modal"
+                    class="flex-1 whitespace-nowrap inline-flex items-center justify-center px-5 py-2.5 rounded-xl text-sm font-bold bg-gradient-to-r from-orange-600 to-amber-500 hover:from-orange-700 hover:to-amber-600 text-white shadow-sm shadow-orange-500/25 hover:shadow-md hover:shadow-orange-500/30 hover:-translate-y-0.5 active:scale-[0.97] transition-all duration-150 cursor-pointer">
+                    Mengerti
+                </button>
             </div>
         </div>
-
+    </div>
     @endif
+
+    <footer class="bg-white border-t border-slate-200/70 py-4 sm:py-6 px-4 text-center text-xs text-slate-500">
+        <p class="leading-relaxed">
+            © {{ date('Y') }} <span class="font-semibold text-slate-700">Marimas Recipe</span>. Dibuat dengan penuh kesegaran.
+        </p>
+    </footer>
 
     <script>
         const recipeForm = document.getElementById('recipe-form');
 
-        const isEditMode = recipeForm
-            ? recipeForm.dataset.isEdit === '1'
-            : false;
+        const isEditMode = recipeForm ?
+            recipeForm.dataset.isEdit === '1' :
+            false;
 
         const removeImageInput = document.getElementById('remove-image-input');
 
@@ -561,9 +560,9 @@
             const existingImageSrc =
                 previewImg?.dataset.existingSrc || '';
 
-            const defaultText = filenameEl
-                ? filenameEl.textContent.trim()
-                : 'Belum ada file dipilih';
+            const defaultText = filenameEl ?
+                filenameEl.textContent.trim() :
+                'Belum ada file dipilih';
 
             const showError = (message) => {
                 if (!errorEl) return;
@@ -682,9 +681,9 @@
                     input.required = false;
                 }
 
-                const sizeKb = file.size < 1024 * 1024
-                    ? `${Math.round(file.size / 1024)} KB`
-                    : `${(file.size / (1024 * 1024)).toFixed(2)} MB`;
+                const sizeKb = file.size < 1024 * 1024 ?
+                    `${Math.round(file.size / 1024)} KB` :
+                    `${(file.size / (1024 * 1024)).toFixed(2)} MB`;
 
                 if (filenameEl) {
                     filenameEl.textContent = `${file.name} (${sizeKb})`;
@@ -757,12 +756,27 @@
         const reviewModal = document.getElementById('review-modal');
 
         if (reviewModal) {
-
             const card = document.getElementById('review-modal-card');
             const closeBtn = document.getElementById('close-review-modal');
+            let isClosing = false;
+
+            requestAnimationFrame(() => {
+                reviewModal.classList.remove('opacity-0');
+                card?.classList.remove('opacity-0', 'scale-90', 'translate-y-4');
+                card?.classList.add('opacity-100', 'scale-100', 'translate-y-0');
+            });
 
             const closeModal = () => {
-                reviewModal.remove();
+                if (isClosing) return;
+                isClosing = true;
+
+                reviewModal.classList.add('opacity-0');
+                card?.classList.remove('opacity-100', 'scale-100', 'translate-y-0');
+                card?.classList.add('opacity-0', 'scale-90', 'translate-y-4');
+
+                setTimeout(() => {
+                    reviewModal.remove();
+                }, 220);
             };
 
             closeBtn?.addEventListener('click', closeModal);
@@ -773,13 +787,17 @@
                 }
             });
 
-            document.addEventListener('keydown', (e) => {
+            const handleKeyDown = (e) => {
                 if (e.key === 'Escape') {
+                    document.removeEventListener('keydown', handleKeyDown);
                     closeModal();
                 }
-            });
+            };
+
+            document.addEventListener('keydown', handleKeyDown);
         }
     </script>
 
 </body>
+
 </html>
